@@ -3,6 +3,19 @@ import { buildIndex } from './retrieval.js';
 
 let promise = null;
 export function base() { return document.body.dataset.base || '/'; }
+
+/** Resolve a site path against the deployment base. Normally a no-op; in a relative-path preview build
+ *  (data-base starting with ".") it makes paths relative and points directories at index.html. */
+export function resolveHref(h) {
+  const b = base();
+  let s = String(h || '');
+  if (!b.startsWith('.')) return s;
+  if (s.startsWith('/')) s = b + s.slice(1);
+  const [path, hash] = s.split('#');
+  const [p0, q] = path.split('?');
+  const p1 = p0.endsWith('/') ? p0 + 'index.html' : p0;
+  return p1 + (q ? '?' + q : '') + (hash ? '#' + hash : '');
+}
 export function loadKB() {
   if (!promise) {
     promise = fetch(base() + 'ai/kb.json')
@@ -19,6 +32,6 @@ export function esc(s) {
 
 /** Only allow same-site relative links and https links into hrefs. */
 export function safeHref(h) {
-  const s = String(h || '');
-  return /^(\/|https:\/\/)/.test(s) ? s : '#';
+  const s = resolveHref(h);
+  return /^(\/|https:\/\/|\.\.?\/)/.test(s) ? s : '#';
 }

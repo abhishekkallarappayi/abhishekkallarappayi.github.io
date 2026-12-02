@@ -61,7 +61,7 @@ Desirable
       const note = r.note ? `<li>${esc(r.note)}</li>` : '';
       return `<li class="m-row"><span class="m-st ${r.status}">${LBL[r.status]}${r.priority ? `<br><span class="small muted">${esc(r.priority)}</span>` : ''}</span><div><p class="m-req">${esc(r.text)}</p>${ev || gaps || note ? `<ul class="m-ev">${ev}${gaps}${note}</ul>` : '<p class="small muted mt-2">No recognised skill, qualification or tool. Judge this one yourself.</p>'}</div></li>`;
     }).join('');
-    out.innerHTML = `<h2 style="font-size:1.3rem">Requirements and evidence</h2><div class="m-sum mt-3">${sum}</div><ol class="m-rows" role="list">${items}</ol><p class="small muted mt-4">Generated on this page by a deterministic matcher. It reports evidence; it does not judge suitability. <a href="${esc(document.body.dataset.base)}lab/transparency/">How it works</a>.</p>`;
+    out.innerHTML = `<h2 style="font-size:1.3rem">Requirements and evidence</h2><div class="m-sum mt-3">${sum}</div><ol class="m-rows" role="list">${items}</ol><p class="small muted mt-4">Generated on this page by a deterministic matcher. It reports evidence; it does not judge suitability. <a href="${esc(safeHref(document.body.dataset.base + "lab/transparency/"))}">How it works</a>.</p>`;
   }
   document.getElementById('m-form')!.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   document.getElementById('m-sample')!.addEventListener('click', () => { jd.value = (document.getElementById('m-sample-text') as HTMLTemplateElement).innerHTML.replace(/&amp;/g, '&'); run(); });
