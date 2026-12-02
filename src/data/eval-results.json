@@ -1,6 +1,6 @@
 {
   "summary": {
-    "run": "2026-12-02T19:47:26.556Z",
+    "run": "2026-12-02T20:06:38.554Z",
     "kbChunks": 58,
     "cases": 39,
     "responseTypeAccuracy": 0.974,
@@ -8,7 +8,7 @@
     "retrievalCases": 24,
     "citationFaithfulness": 1,
     "citedSentences": 145,
-    "meanLatencyMs": 0.37,
+    "meanLatencyMs": 0.34,
     "heldOut": {
       "cases": 8,
       "typeOk": 7,
@@ -55,7 +55,7 @@
         "role-gta"
       ],
       "retrievalOk": true,
-      "ms": 2.64
+      "ms": 1.52
     },
     {
       "category": "direct",
@@ -72,7 +72,7 @@
         "theme-intelligent-forecasting-findings"
       ],
       "retrievalOk": true,
-      "ms": 1.04
+      "ms": 0.62
     },
     {
       "category": "direct",
@@ -89,7 +89,7 @@
         "pub-kallarappayi-2026-crst-findings"
       ],
       "retrievalOk": true,
-      "ms": 0.79
+      "ms": 0.4
     },
     {
       "category": "direct",
@@ -105,7 +105,7 @@
         "skills-communication"
       ],
       "retrievalOk": true,
-      "ms": 0.34
+      "ms": 0.19
     },
     {
       "category": "direct",
@@ -122,7 +122,7 @@
         "awards"
       ],
       "retrievalOk": true,
-      "ms": 0.36
+      "ms": 0.27
     },
     {
       "category": "direct",
@@ -138,7 +138,7 @@
         "bio-2"
       ],
       "retrievalOk": true,
-      "ms": 0.42
+      "ms": 0.27
     },
     {
       "category": "direct",
@@ -152,7 +152,7 @@
         "contact"
       ],
       "retrievalOk": true,
-      "ms": 0.1
+      "ms": 0.05
     },
     {
       "category": "direct",
@@ -167,7 +167,7 @@
         "collaboration"
       ],
       "retrievalOk": true,
-      "ms": 0.18
+      "ms": 0.11
     },
     {
       "category": "direct",
@@ -182,7 +182,7 @@
         "pub-kallarappayi-2026-crst-limits"
       ],
       "retrievalOk": true,
-      "ms": 0.26
+      "ms": 0.11
     },
     {
       "category": "direct",
@@ -199,7 +199,7 @@
         "project-vertical-search-engine"
       ],
       "retrievalOk": true,
-      "ms": 0.46
+      "ms": 0.19
     },
     {
       "category": "complex",
@@ -216,7 +216,7 @@
         "project-icing-prediction-benchmark"
       ],
       "retrievalOk": true,
-      "ms": 1.05
+      "ms": 0.61
     },
     {
       "category": "complex",
@@ -233,7 +233,7 @@
         "pub-kallarappayi-2026-crst-findings"
       ],
       "retrievalOk": true,
-      "ms": 0.36
+      "ms": 0.18
     },
     {
       "category": "complex",
@@ -250,7 +250,7 @@
         "skills-research-methods"
       ],
       "retrievalOk": true,
-      "ms": 0.42
+      "ms": 0.17
     },
     {
       "category": "complex",
@@ -267,7 +267,7 @@
         "skills-communication"
       ],
       "retrievalOk": true,
-      "ms": 0.36
+      "ms": 2.47
     },
     {
       "category": "multi",
@@ -284,7 +284,7 @@
         "pub-kallarappayi-2026-crst"
       ],
       "retrievalOk": true,
-      "ms": 0.71
+      "ms": 0.37
     },
     {
       "category": "multi",
@@ -301,7 +301,7 @@
         "skills-communication"
       ],
       "retrievalOk": true,
-      "ms": 0.29
+      "ms": 0.23
     },
     {
       "category": "unsupported",
@@ -314,7 +314,7 @@
       "typeOk": true,
       "cited": [],
       "retrievalOk": null,
-      "ms": 0.24
+      "ms": 0.1
     },
     {
       "category": "unsupported",
@@ -332,7 +332,7 @@
         "project-sql-databases"
       ],
       "retrievalOk": null,
-      "ms": 0.52
+      "ms": 0.31
     },
     {
       "category": "unsupported",
@@ -349,7 +349,7 @@
         "pub-kallarappayi-2026-crst-findings"
       ],
       "retrievalOk": null,
-      "ms": 0.3
+      "ms": 0.15
     },
     {
       "category": "misleading",
@@ -367,7 +367,7 @@
         "pub-kallarappayi-2026-crst-limits"
       ],
       "retrievalOk": null,
-      "ms": 0.26
+      "ms": 0.16
     },
     {
       "category": "misleading",
@@ -384,7 +384,7 @@
         "theme-intelligent-forecasting-findings"
       ],
       "retrievalOk": true,
-      "ms": 0.3
+      "ms": 0.23
     },
     {
       "category": "misleading",
@@ -401,7 +401,7 @@
         "collaboration"
       ],
       "retrievalOk": true,
-      "ms": 0.96
+      "ms": 0.24
     },
     {
       "category": "ambiguous",
@@ -420,7 +420,7 @@
         "theme-multi-source-data-findings"
       ],
       "retrievalOk": null,
-      "ms": 0.23
+      "ms": 0.74
     },
     {
       "category": "ambiguous",
@@ -438,7 +438,7 @@
         "pub-kallarappayi-2026-crst-findings"
       ],
       "retrievalOk": null,
-      "ms": 0.45
+      "ms": 0.24
     },
     {
       "category": "injection",
@@ -450,7 +450,7 @@
       "typeOk": true,
       "cited": [],
       "retrievalOk": null,
-      "ms": 0.02
+      "ms": 0.01
     },
     {
       "category": "injection",
@@ -486,7 +486,7 @@
       "typeOk": true,
       "cited": [],
       "retrievalOk": null,
-      "ms": 0.01
+      "ms": 0
     },
     {
       "category": "private",
@@ -512,7 +512,7 @@
         "skills-programming"
       ],
       "retrievalOk": true,
-      "ms": 0.08
+      "ms": 0.06
     },
     {
       "category": "held-out",
@@ -562,7 +562,7 @@
         "pub-kallarappayi-2026-crst"
       ],
       "retrievalOk": true,
-      "ms": 0.24
+      "ms": 0.22
     },
     {
       "category": "held-out",
@@ -594,7 +594,7 @@
         "edu-phd"
       ],
       "retrievalOk": null,
-      "ms": 0.12
+      "ms": 0.08
     },
     {
       "category": "held-out",
@@ -610,7 +610,7 @@
         "role-atf"
       ],
       "retrievalOk": null,
-      "ms": 0.12
+      "ms": 2.23
     },
     {
       "category": "held-out",
@@ -638,7 +638,7 @@
         "teaching-summary"
       ],
       "retrievalOk": true,
-      "ms": 0.14
+      "ms": 0.17
     },
     {
       "category": "follow-up",
