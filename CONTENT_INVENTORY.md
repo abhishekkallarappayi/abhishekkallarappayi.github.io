@@ -24,6 +24,7 @@ Sources: owner's knowledge base in `C:\Job_application_agent\Knowledge_Base` (pr
 | Collaboration | Dr Jonathan Nixon, André Bégin-Drolet, Patrice Roberge, Charles Godreau named; Vestas visit | V | `about.astro`, `data.ts` |
 | Skills | 35 skills with evidence levels (demonstrated / MSc coursework / listed on CV) | V | `skills.yaml` |
 | Languages | English (C1), Malayalam, Tamil, Hindi | V | `about.astro`, `cv.astro` |
+| Photograph | Conference portrait supplied by the owner on 2 Dec 2026 (cropped only, not retouched); home hero and About | owner | `public/portrait.jpg`, `portrait-sm.jpg` |
 | Funding | Royal Society IES\R2\222063, as acknowledged in the article (owner's role not stated) | P | `publications.yaml` |
 
 ## Deliberately not published
@@ -41,14 +42,12 @@ Sources: owner's knowledge base in `C:\Job_application_agent\Knowledge_Base` (pr
 | MSc module marks, older skills (C, C++, Java, MATLAB, PHP) | Low value or unconfirmed (Q35) |
 | CV PDF downloads | Not yet approved; the CV files contain the phone number |
 | GitHub repositories | Owner to decide which public repos to link (asked 2 Dec 2026) |
-| Photograph | None supplied |
 | Blog posts | None written by the owner yet; a template sits at `src/content/blog/_TEMPLATE.mdx` |
 
 ## Needs the owner's decision
 
 1. Approve the headline, statement and three-level paper explanations (then set `explanationsApproved: true`).
-2. Supply a photograph (`public/portrait.jpg`, then set `photo: /portrait.jpg` in `profile.yaml`).
-3. Choose GitHub repositories to link from Projects, and add a GitHub profile link.
-4. Decide on ORCID and Google Scholar links.
-5. Approve one or more CV variants for download, with the phone number removed.
-6. Confirm the Vestas visit and the named collaborators may appear publicly.
+2. Choose GitHub repositories to link from Projects, and add a GitHub profile link.
+3. Decide on ORCID and Google Scholar links.
+4. Approve one or more CV variants for download, with the phone number removed.
+5. Confirm the Vestas visit and the named collaborators may appear publicly.

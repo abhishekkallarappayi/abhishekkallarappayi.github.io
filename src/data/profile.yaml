@@ -17,7 +17,9 @@
   availability: Thesis submission expected December 2026. Available for research and data science roles from January 2027.
   location: United Kingdom
   email: abhishekknambiar@gmail.com
-  photo: null
+  photo: /portrait.jpg
+  photoSmall: /portrait-sm.jpg
+  photoAlt: Abhishek Kallarappayi at a conference, wearing a dark jacket
   links:
     - label: LinkedIn
       url: https://www.linkedin.com/in/abhishek-kallarappayi-875926227/

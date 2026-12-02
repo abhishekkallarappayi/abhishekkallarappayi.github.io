@@ -34,6 +34,7 @@ const personLd = {
   jobTitle: profile.role, affiliation: { '@type': 'CollegeOrUniversity', name: profile.affiliation },
   alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Coventry University' }, { '@type': 'CollegeOrUniversity', name: 'University of Calicut' }],
   url: new URL(url('/'), Astro.site).href, sameAs: profile.links.map((l) => l.url),
+  ...(profile.photo ? { image: new URL(url(profile.photo), Astro.site).href } : {}),
   knowsAbout: ['Machine learning', 'Deep learning', 'Time-series forecasting', 'Wind energy', 'Wind turbine icing'],
 };
 const ld = [personLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];

@@ -20,7 +20,7 @@ const evidence = Object.fromEntries(await Promise.all(d.skills.flatMap((s) => s.
     <div class="wrap split">
       <div>
         <h2 id="bio-h">Biography</h2>
-        {P.photo && <img class="portrait mt-5" src={url(P.photo)} alt={`Portrait of ${P.name}`} width="480" height="600" loading="lazy" />}
+        {P.photo && <img class="portrait mt-5" src={url(P.photo)} alt={P.photoAlt ?? `Portrait of ${P.name}`} width="720" height="720" loading="lazy" decoding="async" />}
       </div>
       <div class="prose">{P.bio.map((b) => <p>{b}</p>)}</div>
     </div>
@@ -85,7 +85,7 @@ const evidence = Object.fromEntries(await Promise.all(d.skills.flatMap((s) => s.
 </Base>
 
 <style>
-  .portrait { width: 100%; max-width: 280px; height: auto; border-radius: var(--radius); }
+  .portrait { width: 100%; max-width: 240px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
   .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); list-style: none; padding: 0; }
   .principles .num { font-family: var(--font-display); font-size: 1.8rem; color: var(--data); line-height: 1; }
   .principles h3 { margin-top: var(--space-2); }

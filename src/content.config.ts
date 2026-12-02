@@ -14,7 +14,7 @@ const profile = defineCollection({
     role: z.string(), affiliation: z.string(), centre: z.string(),
     positioning: z.string(), headline: z.string(), statement: z.string(),
     availability: z.string(), location: z.string(), email: z.string().email(),
-    photo: z.string().nullable(), links: z.array(link),
+    photo: z.string().nullable(), photoSmall: z.string().optional(), photoAlt: z.string().optional(), links: z.array(link),
     bio: z.array(z.string()),
     journey: z.array(z.object({ period: z.string(), text: z.string() })),
     principles: z.array(z.object({ title: z.string(), text: z.string(), source })),
