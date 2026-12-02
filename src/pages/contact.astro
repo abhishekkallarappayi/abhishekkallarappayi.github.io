@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url } from '../lib/site';
+const d = await data();
+const P = d.profile;
+const [user, domain] = P.email.split('@');
+---
+<Base title="Contact" description={`Contact ${P.name} by email or LinkedIn.`}>
+  <header class="page-head wrap">
+    <p class="kicker">Contact</p>
+    <h1>Get in touch</h1>
+    <p>For research collaboration, roles or questions about the work. {P.availability}</p>
+  </header>
+  <div class="wrap">
+    <dl class="contact">
+      <dt>Email</dt>
+      <dd><span id="email" data-u={user} data-d={domain}>{user} [at] {domain.replace('.', ' [dot] ')}</span> <button type="button" class="btn ghost" id="copy-email" hidden>Copy address</button></dd>
+      {P.links.map((l) => <><dt>{l.label.includes('LinkedIn') ? 'LinkedIn' : 'University profile'}</dt><dd><a href={l.url} rel="me noopener">{l.label}</a></dd></>)}
+      <dt>Based in</dt><dd>{P.location}</dd>
+    </dl>
+    <p class="note mt-6">There is no contact form: nothing you type on this site is sent anywhere. The <a href={url('/lab/assistant/')}>portfolio assistant</a> can answer many questions from verified content first.</p>
+  </div>
+</Base>
+<style>
+  .contact { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); margin-top: var(--space-6); border-top: 2px solid var(--ink); font-size: 1.1rem; }
+  .contact dt, .contact dd { padding-block: var(--space-4); border-bottom: 1px solid var(--rule); }
+  .contact dt { color: var(--ink-3); }
+  .contact dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .contact { grid-template-columns: minmax(0, 1fr); } .contact dt { border: 0; padding-bottom: 0; } }
+</style>
+<script>
+  // The address is assembled in the browser to reduce harvesting by simple scrapers.
+  const el = document.getElementById('email');
+  if (el) {
+    const addr = `${el.dataset.u}@${el.dataset.d}`;
+    const a = document.createElement('a'); a.href = `mailto:${addr}`; a.textContent = addr;
+    el.replaceChildren(a);
+    const b = document.getElementById('copy-email') as HTMLButtonElement;
+    b.hidden = false; b.dataset.copy = addr;
+    import('../scripts/ui').then((m) => m.initCopyAndTabs());
+  }
+</script>

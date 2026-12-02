@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+---
+<Base title="Icing, power and anomaly simulator" description="A simplified simulation of ice accretion, wind turbine power loss and residual-based icing detection, computed in the browser.">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Simulation</p>
+    <h1>Icing, power and anomaly simulator</h1>
+    <p>Cold, wet air at wind speed builds ice on blades. Ice degrades the blades' aerodynamics, and power falls below what the wind should give. Set up an icing event, switch blade heating on or off, and tune a simple detector that watches for that shortfall.</p>
+  </header>
+  <div class="wrap ic">
+    <form class="ctl" aria-label="Simulation settings">
+      <fieldset><legend class="lbl">Icing event</legend>
+        <div class="row"><label for="temp">Temperature during event</label><output id="temp-o"></output><input type="range" id="temp" min="-15" max="1" step="0.5" value="-6" /></div>
+        <div class="row"><label for="wind">Mean wind speed</label><output id="wind-o"></output><input type="range" id="wind" min="3" max="18" step="0.5" value="9" /></div>
+        <div class="row"><label for="lwc">Liquid water content</label><output id="lwc-o"></output><input type="range" id="lwc" min="0" max="0.6" step="0.01" value="0.25" /></div>
+        <div class="row"><label for="dur">Event duration</label><output id="dur-o"></output><input type="range" id="dur" min="2" max="40" step="1" value="18" /></div>
+        <div class="row"><label for="after">Temperature afterwards</label><output id="after-o"></output><input type="range" id="after" min="-10" max="6" step="0.5" value="2" /></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="ips" /> Blade heating (switches on when ice builds)</label>
+      <fieldset><legend class="lbl">Detector</legend>
+        <div class="row"><label for="thr">Shortfall threshold</label><output id="thr-o"></output><input type="range" id="thr" min="0.02" max="0.4" step="0.01" value="0.1" /></div>
+        <div class="row"><label for="win">Averaging window</label><output id="win-o"></output><input type="range" id="win" min="1" max="18" step="1" value="6" /></div>
+      </fieldset>
+    </form>
+    <div>
+      <div class="kpis" aria-live="polite">
+        <div><span class="k">Energy lost to icing</span><span class="v num" id="k-lost"></span></div>
+        <div><span class="k">Heating active</span><span class="v num" id="k-heat"></span></div>
+        <div><span class="k">Detector precision</span><span class="v num" id="k-prec"></span></div>
+        <div><span class="k">Detector recall</span><span class="v num" id="k-rec"></span><span class="small muted" id="k-delay"></span></div>
+      </div>
+      <figure class="figure mt-5"><p class="fig-t" id="t-ice">Ice build-up (arbitrary scale)</p><div class="fig" style="min-height:150px"><svg id="c-ice" role="img" aria-labelledby="t-ice"></svg></div></figure>
+      <figure class="figure mt-5"><p class="fig-t" id="t-pow">Power: expected from wind, actual with ice, and detector flags</p><div class="fig" style="min-height:250px"><svg id="c-pow" role="img" aria-labelledby="t-pow"></svg></div><figcaption>Grey: power the wind should give (normalised to rated power). Orange: power with ice. Shaded bars: periods the detector flags. Ticks along the base: true icing in the simulation.</figcaption></figure>
+    </div>
+  </div>
+  <section class="wrap mt-7 prose">
+    <h2>What the simulation does</h2>
+    <ul>
+      <li><strong>Accretion</strong> grows with liquid water content times wind speed times an assumed collision efficiency, only below freezing, and melts above it. The scale is arbitrary.</li>
+      <li><strong>Power</strong> follows a generic power curve (cut-in 3 m/s, rated 12 m/s), reduced by up to 60% as ice builds. Sensor noise is added to the "measured" power and wind.</li>
+      <li><strong>Blade heating</strong> slows accretion, removes ice and uses 3% of rated power while active.</li>
+      <li><strong>Detection</strong> compares measured power with the power curve at the measured wind speed, averages the relative shortfall over a window, and flags it in cold weather. Precision and recall are scored against the simulation's own ground truth.</li>
+    </ul>
+    <p class="note">A simplified teaching model. It does not use the doctoral research models or data, ignores real-world effects such as iced anemometers and turbine control, and its numbers are not research results.</p>
+  </section>
+</Base>
+<style>
+  .ic { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--space-7); padding-top: var(--space-6); }
+  .ctl { display: grid; gap: var(--space-5); align-content: start; position: sticky; top: 88px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 0.5rem; }
+  .row label { font-weight: 600; font-size: 0.92rem; }
+  .row output { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.92rem; white-space: nowrap; }
+  .row input { grid-column: 1 / -1; width: 100%; accent-color: var(--data); min-height: 32px; }
+  .check { display: flex; gap: 0.6rem; align-items: center; font-weight: 600; font-size: 0.95rem; min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--data); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .kpis > div { padding: var(--space-3) var(--space-3) var(--space-3) 0; display: grid; }
+  .kpis .k { font-size: 0.85rem; color: var(--ink-3); }
+  .kpis .v { font-family: var(--font-display); font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); font-weight: 600; }
+  .fig-t { font-weight: 650; }
+  .fig { position: relative; } .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (max-width: 900px) { .ic { grid-template-columns: minmax(0, 1fr); } .ctl { position: static; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  :global(#c-ice text), :global(#c-pow text) { font: 12px var(--font-text); fill: var(--ink-3); }
+</style>
+<script>
+  import { weather, simulate, detect, energy } from '../../scripts/icing-core.js';
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const pct = (v: number | null) => (v === null ? 'n/a' : `${Math.round(v * 100)}%`);
+  function run() {
+    const temp = +$('temp').value, wind = +$('wind').value, lwc = +$('lwc').value, duration = +$('dur').value, after = +$('after').value, thr = +$('thr').value, win = +$('win').value;
+    $('temp-o').value = `${temp} °C`; $('wind-o').value = `${wind} m/s`; $('lwc-o').value = `${lwc.toFixed(2)} g/m³`; $('dur-o').value = `${duration} h`; $('after-o').value = `${after} °C`;
+    $('thr-o').value = `${Math.round(thr * 100)}%`; $('win-o').value = `${win * 10} min`;
+    const w = weather({ temp, wind, lwc, duration, after });
+    const sim = simulate(w, { ips: $('ips').checked });
+    const det = detect(sim, { thr, window: win });
+    const e = energy(sim);
+    document.getElementById('k-lost')!.textContent = `${e.lostPct.toFixed(1)}%`;
+    document.getElementById('k-heat')!.textContent = `${e.heatHours.toFixed(1)} h`;
+    document.getElementById('k-prec')!.textContent = pct(det.precision);
+    document.getElementById('k-rec')!.textContent = pct(det.recall);
+    document.getElementById('k-delay')!.textContent = det.delayH === null ? (det.truth.includes(true) ? 'icing not detected' : 'no icing in this run') : `first flag ${det.delayH.toFixed(1)} h after icing began`;
+    draw(sim, det);
+  }
+  function path(pts: [number, number][]) { return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(''); }
+  function draw(sim: any[], det: any) {
+    const a = document.getElementById('c-ice') as unknown as SVGSVGElement, b = document.getElementById('c-pow') as unknown as SVGSVGElement;
+    const m = { l: 34, r: 8, t: 8, b: 22 };
+    const W = a.clientWidth, n = sim.length;
+    const xs = (i: number) => m.l + (i / (n - 1)) * (W - m.l - m.r);
+    const hx = [0, 12, 24, 36, 48, 60, 72].filter((h) => W > 520 || h % 24 === 0);
+    const axis = (H: number) => hx.map((h) => `<text x="${xs(h * 6)}" y="${H - 6}" text-anchor="middle">${h}h</text>`).join('');
+    const Ha = a.clientHeight, maxI = Math.max(1, ...sim.map((s) => s.I));
+    const yi = (v: number) => m.t + (1 - v / maxI) * (Ha - m.t - m.b);
+    a.innerHTML = `<line x1="${m.l}" x2="${W - m.r}" y1="${yi(0)}" y2="${yi(0)}" style="stroke:var(--rule)"/>
+      <path d="${path(sim.map((s, i) => [xs(i), yi(s.I)]))}L${xs(n - 1)},${yi(0)}L${xs(0)},${yi(0)}Z" style="fill:var(--data-soft)"/>
+      <path d="${path(sim.map((s, i) => [xs(i), yi(s.I)]))}" fill="none" style="stroke:var(--data)" stroke-width="2"/>${axis(Ha)}`;
+    const Hb = b.clientHeight, yp = (v: number) => m.t + (1 - v / 1.05) * (Hb - m.t - m.b - 8);
+    let bars = ''; let s0 = -1;
+    det.flags.forEach((f: boolean, i: number) => { if (f && s0 < 0) s0 = i; if ((!f || i === n - 1) && s0 >= 0) { bars += `<rect x="${xs(s0)}" y="${m.t}" width="${Math.max(1, xs(i) - xs(s0))}" height="${Hb - m.t - m.b - 8}" style="fill:var(--accent)" opacity="0.12"/>`; s0 = -1; } });
+    const truth = det.truth.map((t: boolean, i: number) => (t ? `<rect x="${xs(i)}" y="${Hb - m.b - 6}" width="${Math.max(1, W / n)}" height="4" style="fill:var(--ink-3)"/>` : '')).join('');
+    b.innerHTML = `${bars}${[0, 0.5, 1].map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${yp(v)}" y2="${yp(v)}" style="stroke:var(--rule)"/><text x="${m.l - 6}" y="${yp(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <path d="${path(sim.map((s, i) => [xs(i), yp(s.clean)]))}" fill="none" style="stroke:var(--ink-3)" stroke-width="1.2"/>
+      <path d="${path(sim.map((s, i) => [xs(i), yp(s.net)]))}" fill="none" style="stroke:var(--accent)" stroke-width="1.8"/>${truth}${axis(Hb)}`;
+  }
+  ['temp', 'wind', 'lwc', 'dur', 'after', 'ips', 'thr', 'win'].forEach((id) => $(id).addEventListener('input', run));
+  const ro = new ResizeObserver(() => run()); ro.observe(document.getElementById('c-pow')!);
+</script>

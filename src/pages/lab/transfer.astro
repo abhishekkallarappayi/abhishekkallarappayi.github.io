@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+// Demonstrated items link to evidence; hypothetical items are reasoning about transfer, not claims of experience.
+const domains = [
+  { id: 'maintenance', name: 'Industrial predictive maintenance',
+    shown: [['Rare-event prediction from SCADA and sensor data, evaluated with F1 under chronological splits', '/research/multi-source-data/'], ['Handling instruments that fail or drift under the very conditions being predicted', '/research/multi-source-data/']],
+    could: ['Predicting component faults from condition-monitoring data in the same way icing is predicted from turbine data', 'Ensemble models as fast, turbine-level or machine-level detectors'],
+    gap: 'No work on mechanical fault data, remaining-useful-life models or maintenance scheduling is recorded.' },
+  { id: 'energy', name: 'Energy forecasting',
+    shown: [['Multi-horizon forecasting (1, 6 and 24 hours) with numerical weather prediction inputs', '/publications/kallarappayi-2026-crst/'], ['Ongoing modelling of icing-related power losses', '/research/intelligent-forecasting/']],
+    could: ['Wind or solar power forecasting with weather inputs', 'Demand forecasting where weather drives load'],
+    gap: 'No probabilistic forecasting, electricity-market or grid-operations work is recorded.' },
+  { id: 'manufacturing', name: 'Manufacturing and process data',
+    shown: [['Integrating sources that differ in resolution, coverage and reliability', '/research/multi-source-data/'], ['Input ablation to show which measurements actually add value', '/publications/kallarappayi-2026-crst/']],
+    could: ['Deciding which process sensors are worth installing, by testing what they add to prediction', 'Quality-excursion warnings from multi-rate process data'],
+    gap: 'No manufacturing data or industrial process experience is recorded.' },
+  { id: 'environment', name: 'Environmental monitoring',
+    shown: [['Atmospheric variables such as liquid water content, temperature and wind as model inputs', '/publications/kallarappayi-2026-crst/'], ['Physics-aware analysis of an atmospheric process (ongoing)', '/research/physics-aware-modelling/']],
+    could: ['Forecasting other weather-driven hazards from station and forecast data', 'Sparse equation discovery for other environmental processes'],
+    gap: 'Only atmospheric icing has been studied; other environmental domains are untested.' },
+  { id: 'sensing', name: 'Sensor-based intelligent systems',
+    shown: [['Benchmarking lightweight ensembles against deep sequence models, with a published argument for edge deployment', '/publications/kallarappayi-2026-crst/'], ['Teaching Python, statistics and machine learning to students from varied backgrounds', '/teaching/']],
+    could: ['On-device models where compute is limited and inputs are rich', 'Sensor-value studies before hardware investment'],
+    gap: 'No embedded deployment or production model serving is recorded.' },
+];
+---
+<Base title="Where the methods transfer" description="How techniques from this research could transfer to other domains, keeping demonstrated work separate from hypothetical applications.">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Explorer</p>
+    <h1>Where the methods transfer</h1>
+    <p>For each domain: what has been <strong>demonstrated</strong> (with evidence), where it <strong>could transfer</strong> (reasoning, not experience), and the <strong>gap</strong> that would need closing.</p>
+  </header>
+  <div class="wrap">
+    <div class="chips mt-6 no-print" role="group" aria-label="Domain">
+      <button type="button" class="chip" data-d="" aria-pressed="true">All domains</button>
+      {domains.map((d) => <button type="button" class="chip" data-d={d.id} aria-pressed="false">{d.name}</button>)}
+    </div>
+    <ol class="tr" role="list">
+      {domains.map((d) => (
+        <li class="tr-d" id={d.id}>
+          <h2>{d.name}</h2>
+          <div class="tr-cols">
+            <section><h3 class="ok">Demonstrated</h3><ul>{d.shown.map(([t, h]) => <li><a href={url(h)}>{t}</a></li>)}</ul></section>
+            <section><h3 class="hy">Could transfer (hypothetical)</h3><ul>{d.could.map((t) => <li>{t}</li>)}</ul></section>
+            <section><h3 class="gp">Gap</h3><p>{d.gap}</p></section>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .tr { list-style: none; padding: 0; margin-top: var(--space-5); }
+  .tr-d { border-top: 2px solid var(--ink); padding-block: var(--space-5) var(--space-6); }
+  .tr-d h2 { font-size: 1.4rem; }
+  .tr-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-4); }
+  .tr-cols h3 { font-family: var(--font-text); font-size: 0.9rem; font-weight: 650; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); }
+  .tr-cols ul { padding-left: 1.1em; margin-top: var(--space-2); } .tr-cols li + li { margin-top: 0.4rem; } .tr-cols p { margin-top: var(--space-2); color: var(--ink-2); }
+  .ok { color: var(--ok); } .hy { color: var(--warn); } .gp { color: var(--ink-3); }
+  @media (max-width: 860px) { .tr-cols { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }
+</style>
+<script>
+  const b = document.querySelectorAll<HTMLButtonElement>('[data-d]');
+  b.forEach((x) => x.addEventListener('click', () => { b.forEach((y) => y.setAttribute('aria-pressed', String(y === x))); document.querySelectorAll<HTMLElement>('.tr-d').forEach((d) => { d.hidden = !!x.dataset.d && d.id !== x.dataset.d; }); }));
+</script>

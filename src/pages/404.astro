@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="Page not found" description="This page does not exist." noindex>
+  <header class="page-head wrap">
+    <p class="kicker">404</p>
+    <h1>That page does not exist</h1>
+    <p>It may have moved. Try <button type="button" class="linkish" data-open-palette>searching the site</button>, or go to the <a href={url('/')}>home page</a>.</p>
+  </header>
+</Base>
+<style></style>

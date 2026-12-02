@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url, range } from '../lib/site';
+const d = await data();
+const roles = d.experience.filter((e) => e.data.category === 'teaching').sort((a, b) => String(b.data.start).localeCompare(String(a.data.start)));
+const afhea = d.awards.find((a) => a.id === 'afhea')!;
+---
+<Base title="Teaching" description="Teaching support and assessment in Data Science at Coventry University, 2023 to 2026; Associate Fellow of the Higher Education Academy.">
+  <header class="page-head wrap">
+    <p class="kicker">Teaching</p>
+    <h1>Teaching and assessment in data science</h1>
+    <p>From March 2023 to September 2026 I supported Data Science teaching at Coventry University alongside my doctoral research, first as an Assistant Teaching Fellow and then as a Graduate Teaching Assistant.</p>
+  </header>
+  <div class="wrap">
+    <section class="band" aria-labelledby="roles-h">
+      <div class="split">
+        <h2 id="roles-h">Roles</h2>
+        <ol class="ruled" role="list">
+          {roles.map((r) => (
+            <li class="entry" id={r.id}>
+              <span class="when">{range(r.data.start, r.data.end)}</span>
+              <div>
+                <h3>{r.data.title}</h3>
+                <p class="meta">{r.data.organisation}{r.data.basis && ` · ${r.data.basis}`}</p>
+                <ul>{r.data.points.map((p) => <li>{p}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+    <section class="band" aria-labelledby="sub-h">
+      <div class="split">
+        <h2 id="sub-h">Subjects supported</h2>
+        <ul class="tags big" aria-label="Subjects">{['Python', 'R', 'Statistics', 'Machine learning'].map((s) => <li class="tag">{s}</li>)}</ul>
+      </div>
+    </section>
+    <section class="band" aria-labelledby="rec-h">
+      <div class="split">
+        <h2 id="rec-h">Recognition</h2>
+        <div class="prose">
+          <p><strong>{afhea.data.title}</strong>, {afhea.data.body}.</p>
+        </div>
+      </div>
+    </section>
+    <p class="note">Module titles, cohort sizes and teaching evaluations are not yet recorded in the verified sources, so they are not shown. See the <a href={url('/cv/')}>CV</a> for the full record.</p>
+  </div>
+</Base>
+<style>.tags.big .tag { font-size: 0.95rem; padding: 0.3rem 0.75rem; }</style>

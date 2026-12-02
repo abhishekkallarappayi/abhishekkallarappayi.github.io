@@ -1,0 +1,35 @@
+# Talks, conferences and academic events. Only confirmed events. `role` states exactly what the owner did.
+# `kind`: conference | workshop | seminar | talk | poster
+- id: winterwind-2026
+  name: Winterwind 2026
+  kind: conference
+  start: 2026-02-02
+  end: 2026-02-04
+  location: Södra Berget, Sundsvall, Sweden
+  role: Attended. Co-author of a conference abstract presented by Dr Jonathan Nixon.
+  publication: nixon-2026-winterwind
+  source: pure-winterwind
+- id: future-algorithms-2026
+  name: Future Algorithms 2026
+  kind: conference
+  start: 2026-04-29
+  end: 2026-04-30
+  location: null
+  role: Participant.
+  source: pure-profile
+- id: rcad-2025
+  name: Research Capability and Development Conference 2025
+  kind: conference
+  start: 2025-04-28
+  end: 2025-04-30
+  location: null
+  role: Participant.
+  source: pure-profile
+- id: rcad-2024
+  name: Coventry University Capability and Development Conference (RCAD24)
+  kind: conference
+  start: 2024-04-30
+  end: 2024-05-01
+  location: null
+  role: Participant.
+  source: pure-profile

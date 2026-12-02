@@ -1,0 +1,24 @@
+---
+# Files starting with "_" are never built. Copy this file to a new name (for example
+# my-first-post.mdx), write the post yourself, then set approvedByOwner: true to publish it.
+title: Post title
+description: One-sentence summary shown in lists and previews.
+date: 2027-01-15
+tags: [forecasting, machine-learning]
+draft: true
+approvedByOwner: false
+---
+
+Inline maths works like $F_1 = 2PR/(P+R)$, and display maths like this:
+
+$$
+\hat{y}_{t+h} = f(x_{t}, x_{t-1}, \dots, x_{t-p})
+$$
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(n_estimators=300, random_state=0)
+```
+
+Figures: put image files in `public/blog/` and reference them as `![Alt text](/blog/figure.png)`.
+References: list them at the end under a "References" heading.

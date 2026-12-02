@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, STATUS_LABEL } from '../../lib/site';
+const d = await data();
+const cases = d.projects.filter((p) => p.data.depth === 'case-study');
+const briefs = d.projects.filter((p) => p.data.depth === 'brief');
+---
+<Base title="Projects" description="Project case studies in machine learning, time-series forecasting and data science, with status, methods, results and limitations.">
+  <header class="page-head wrap">
+    <p class="kicker">Projects</p>
+    <h1>Projects</h1>
+    <p>Case studies set out the problem, data, method, results and limits. Every project is labelled completed, ongoing, experimental or proposed.</p>
+  </header>
+  <div class="wrap">
+    <form class="no-print mt-6" role="search" onsubmit="return false"><label class="lbl" for="proj-q">Filter by method, tool or topic</label><input id="proj-q" class="input" type="search" placeholder="e.g. time-series forecasting, PySpark, CNN" /></form>
+    <p class="small muted mt-3" id="proj-count" role="status" aria-live="polite"></p>
+
+    <section class="mt-6" aria-labelledby="cs-h">
+      <h2 id="cs-h" class="grp">Case studies</h2>
+      <ul class="ruled" role="list">
+        {cases.map((p) => (
+          <li class="proj case" id={p.id} data-text={`${p.data.title} ${p.data.summary} ${p.data.technologies.join(' ')} ${p.data.context} time-series forecasting`.toLowerCase()}>
+            <div class="case-grid">
+              <div>
+                <p class="small muted">{p.data.period} · {p.data.context}</p>
+                <h3 class="case-h"><a href={url(`/projects/${p.id}/`)}>{p.data.title}</a></h3>
+                <p class="mt-3">{p.data.summary}</p>
+                <ul class="tags mt-4">{p.data.technologies.map((t) => <li class="tag">{t}</li>)}</ul>
+              </div>
+              <div class="case-side">
+                <span class:list={['status', p.data.status]}>{STATUS_LABEL[p.data.status]}</span>
+                {p.data.results.slice(0, 1).map((r) => <p class="mt-3 small">{r}</p>)}
+                <p class="mt-3"><a href={url(`/projects/${p.id}/`)}>Read the case study</a></p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mt-7" aria-labelledby="earlier-h">
+      <h2 id="earlier-h" class="grp">Earlier projects</h2>
+      <p class="muted small mt-2">MSc work at Coventry University. Results and datasets for these projects are not recorded in the verified sources, so none are shown.</p>
+      <ul class="ruled mt-4" role="list">
+        {briefs.map((p) => (
+          <li class="proj entry" id={p.id} data-text={`${p.data.title} ${p.data.summary} ${p.data.technologies.join(' ')}`.toLowerCase()}>
+            <span class="when">{p.data.period}</span>
+            <div>
+              <h3>{p.data.title}</h3>
+              <p class="meta">{p.data.context} · <span class:list={['status', p.data.status]}>{STATUS_LABEL[p.data.status]}</span></p>
+              <p class="mt-2">{p.data.summary}</p>
+              <ul class="tags mt-3">{p.data.technologies.map((t) => <li class="tag">{t}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <p class="note mt-6">Code repositories will be linked here when they are published. Partner data from the doctoral research cannot be shared.</p>
+  </div>
+</Base>
+<style>
+  .grp { font-size: 1.3rem; }
+  .case-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: var(--space-6); }
+  .case-h { font-size: 1.5rem; margin-top: var(--space-2); }
+  .case-h a { color: var(--ink); text-decoration: none; }
+  .case-h a:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .case-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
+</style>
+<script>
+  const q = document.getElementById('proj-q') as HTMLInputElement;
+  const count = document.getElementById('proj-count')!;
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) q.value = params.get('q')!;
+  function apply() {
+    const terms = q.value.toLowerCase().replace(/time series/g, 'time-series').split(/[\s,]+/).filter(Boolean);
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.proj').forEach((el) => { const ok = terms.every((t) => el.dataset.text!.includes(t)); el.hidden = !ok; if (ok) n++; });
+    count.textContent = terms.length ? `${n} matching project${n === 1 ? '' : 's'}` : '';
+  }
+  q.addEventListener('input', apply); apply();
+</script>

@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, STATUS_LABEL } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.projects.filter((p) => p.data.depth === 'case-study').map((p) => ({ params: { slug: p.id } }));
+}
+const { slug } = Astro.params;
+const d = await data();
+const p = d.projects.find((x) => x.id === slug)!;
+const x = p.data;
+const pubs = d.publications.filter((q) => x.publications.includes(q.id));
+---
+<Base title={x.title} description={x.summary}>
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/projects/')}>Projects</a> · Case study</p>
+    <h1>{x.title}</h1>
+    <p>{x.summary}</p>
+    <p class="mt-4"><span class:list={['status', x.status]}>{STATUS_LABEL[x.status]}</span> <span class="small muted">{x.period} · {x.context}</span></p>
+  </header>
+  <div class="wrap">
+    <dl class="cs">
+      {x.problem && <><dt>Problem</dt><dd>{x.problem}</dd></>}
+      {x.motivation && <><dt>Motivation</dt><dd>{x.motivation}</dd></>}
+      {x.data && <><dt>Data</dt><dd>{x.data}</dd></>}
+      {x.methodology && <><dt>Methodology</dt><dd><ul>{x.methodology.map((m) => <li>{m}</li>)}</ul></dd></>}
+      {x.implementation && <><dt>Implementation</dt><dd>{x.implementation}</dd></>}
+      <dt>Results</dt><dd>{x.results.length ? <ul>{x.results.map((r) => <li>{r}</li>)}</ul> : <span class="muted">Not reported on this site.</span>}</dd>
+      {x.evaluation && <><dt>Evaluation</dt><dd>{x.evaluation}</dd></>}
+      {x.limitations && <><dt>Limitations</dt><dd><ul>{x.limitations.map((m) => <li>{m}</li>)}</ul></dd></>}
+      <dt>Technologies</dt><dd><ul class="tags">{x.technologies.map((t) => <li class="tag">{t}</li>)}</ul></dd>
+      <dt>Code and demos</dt><dd>{x.repository ? <a href={x.repository}>Repository</a> : <span>{x.repositoryNote}</span>} {x.links.map((l) => <> · <a href={l.url}>{l.label}</a></>)}</dd>
+      {pubs.length > 0 && <><dt>Publications</dt><dd><ul>{pubs.map((q) => <li><a href={url(`/publications/${q.id}/`)}>{q.data.title}</a></li>)}</ul></dd></>}
+    </dl>
+  </div>
+</Base>
+<style>
+  .cs { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); margin-top: var(--space-6); border-top: 2px solid var(--ink); }
+  .cs dt, .cs dd { padding-block: var(--space-4); border-bottom: 1px solid var(--rule); }
+  .cs dt { font-weight: 650; color: var(--ink); }
+  .cs dd { max-width: var(--measure); }
+  .cs dd ul:not(.tags) { padding-left: 1.1em; }
+  .cs dd li + li { margin-top: 0.35rem; }
+  @media (max-width: 640px) { .cs { grid-template-columns: minmax(0, 1fr); } .cs dt { border-bottom: 0; padding-bottom: 0; } .cs dd { padding-top: var(--space-2); } }
+</style>

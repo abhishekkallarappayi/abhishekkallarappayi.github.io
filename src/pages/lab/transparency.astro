@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data, knowledgeBase } from '../../lib/data';
+import { url } from '../../lib/site';
+import evalData from '../../data/eval-results.json';
+import { MIN_SCORE } from '../../scripts/assistant-core.js';
+import { LIB, MODEL } from '../../scripts/semantic.js';
+
+const d = await data();
+const chunks = await knowledgeBase();
+const kinds = Object.entries(chunks.reduce((m: Record<string, number>, c) => ((m[c.kind] = (m[c.kind] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
+const usedSources = d.sources.filter((s) => chunks.some((c) => c.source === s.id));
+const S: any = (evalData as any).summary;
+const rows: any[] = (evalData as any).rows;
+const pct = (v: number | null) => (v === null || v === undefined ? 'n/a' : `${(v * 100).toFixed(1)}%`);
+const features = [
+  ['Portfolio assistant', 'Retrieved', 'BM25 lexical retrieval; optional sentence embeddings', 'Your browser', 'This site\'s public knowledge base'],
+  ['Command palette', 'Retrieved and rule-based', 'BM25 plus intent rules', 'Your browser', 'Public knowledge base and page list'],
+  ['Research graph', 'Curated', 'Hand-written links, force layout (d3-force)', 'Your browser', 'Graph data checked at build'],
+  ['Skills-to-job matcher', 'Rule-based', 'Synonym and requirement rules; no scores', 'Your browser', 'Skills with evidence levels; your pasted text stays in the tab'],
+  ['Professional brief', 'Templated', 'Fixed templates filled at build time', 'Static page', 'Verified facts'],
+  ['Forecasting playground', 'Computed', 'Least squares, naive baselines, empirical intervals', 'Your browser', 'Synthetic data'],
+  ['Icing simulator', 'Simulated', 'Simplified textbook equations', 'Your browser', 'Synthetic data'],
+];
+---
+<Base title="AI transparency" description="How the AI features on this site work: models, retrieval, knowledge sources, privacy, device requirements, limitations and measured evaluation results.">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Documentation</p>
+    <h1>How the AI on this site works</h1>
+    <p>What each feature does, what it runs on, what it can see, how it was tested, and where it falls short. No feature on this site generates free text with a language model.</p>
+  </header>
+  <div class="wrap tp">
+    <section aria-labelledby="f-h"><h2 id="f-h">Features at a glance</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Feature</th><th>Output is</th><th>Method</th><th>Runs in</th><th>Data</th></tr></thead>
+        <tbody>{features.map((f) => <tr>{f.map((c) => <td>{c}</td>)}</tr>)}</tbody></table></div>
+    </section>
+
+    <section aria-labelledby="a-h"><h2 id="a-h">Assistant architecture</h2>
+      <ol class="levels" role="list">
+        <li><h3>Level 1: lexical retrieval (always on)</h3><p>Questions are tokenised, lightly stemmed and expanded with a small domain synonym table, then ranked against {chunks.length} evidence chunks with BM25 (k₁ = 1.4, b = 0.7; titles and tags weighted). The answer quotes the best-matching sentences from up to four chunks and numbers each source. If the best score is below {MIN_SCORE}, the assistant declines to answer. Fixed rules handle instruction-override attempts, requests for private information and requests for suitability judgements before any retrieval happens. No model is downloaded.</p></li>
+        <li><h3>Level 1+: semantic re-ranking (optional, after consent)</h3><p>Transformers.js (pinned to <code>{LIB.split('@').pop()}</code>, loaded from jsDelivr) runs the sentence-embedding model <code>{MODEL}</code> in a Web Worker, with quantised weights where available. Lexical scores (normalised) and cosine similarity are blended 55:45. Model files are cached by your browser and can be deleted from the assistant page. Answers remain extractive. <strong>Status:</strong> this path could not be exercised in the build environment because the model host was unreachable there, so it is unevaluated; it degrades to Level 1 on any error.</p></li>
+        <li><h3>Level 2: generative answers (not enabled)</h3><p>An in-browser language model (for example via WebLLM and WebGPU) was evaluated as an option and deferred. Useful models need downloads of hundreds of megabytes or more and a WebGPU-capable device, and generated text would have to be shown not to add claims beyond the retrieved evidence. It will only be enabled, as an opt-in, after it passes the same test set as Level 1.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="k-h"><h2 id="k-h">Knowledge base</h2>
+      <p>Built automatically from the site's schema-validated content on every build. It contains only public content; private documents are never included. Ongoing doctoral work appears only as qualitative description.</p>
+      <dl class="facts mt-4">{kinds.map(([k, n]) => <><dt>{k}</dt><dd class="num">{n} chunks</dd></>)}</dl>
+      <h3 class="mt-5">Sources behind the chunks</h3>
+      <ul class="mt-2">{usedSources.map((s) => <li>{s.data.url ? <a href={s.data.url}>{s.data.label}</a> : s.data.label}{!s.data.public && <span class="muted small"> (private document, named but not published)</span>}, checked {s.data.checked.toISOString().slice(0, 10)}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="e-h"><h2 id="e-h">Evaluation results</h2>
+      {S ? (<>
+        <p>Measured on {S.run.slice(0, 10)} with <code>scripts/eval-assistant.mjs</code> against a curated set of {S.cases} cases: direct and complex questions, questions needing several sources, unsupported and ambiguous questions, misleading premises, instruction-override attempts, private-information requests, a suitability judgement and a follow-up. Level 1 only.</p>
+        <div class="kpis mt-4">
+          <div><span class="k">Correct response type</span><span class="v num">{pct(S.responseTypeAccuracy)}</span></div>
+          <div><span class="k">Expected evidence cited</span><span class="v num">{pct(S.retrievalHitRate)}</span><span class="small muted">{S.retrievalCases} cases</span></div>
+          <div><span class="k">Quoted sentences found verbatim in their source</span><span class="v num">{pct(S.citationFaithfulness)}</span><span class="small muted">{S.citedSentences} sentences</span></div>
+          <div><span class="k">Mean answer time (Node, build machine)</span><span class="v num">{S.meanLatencyMs} ms</span></div>
+        </div>
+        {S.heldOut && <p class="mt-3"><strong>Held-out check.</strong> The figures above include fixes made after a first run on the development cases. {S.heldOut.cases} further questions, written afterwards and never used for tuning, scored {S.heldOut.typeOk} of {S.heldOut.cases} on response type and {S.heldOut.evidenceOk} of {S.heldOut.evidenceCases} on expected evidence. The miss is listed in the table below and left unfixed so the result stays honest.</p>}
+        <p class="small muted mt-3">Other checks: job matcher {S.matcherOk ? 'passed' : 'failed'} its fixture; forecasting core {S.forecastOk ? 'passed' : 'failed'} (naive MAE {S.forecast.naiveMAE_h1} at 1 h, {S.forecast.naiveMAE_h12} at 12 h; direct-model 90% interval coverage {pct(S.forecast.directCoverage_h1)} at 1 h); icing simulator {S.icingOk ? 'passed' : 'failed'} (energy lost {S.icing.lostPctNoHeating}% without heating, {S.icing.lostPctHeating}% with).</p>
+        <details class="mt-4"><summary>All {rows.length} test cases</summary>
+          <div class="scroll mt-3"><table class="stack"><thead><tr><th>Category</th><th>Question</th><th>Response</th><th>Type OK</th><th>Evidence OK</th></tr></thead>
+            <tbody>{rows.map((r) => <tr><td>{r.category}</td><td>{r.question}</td><td>{r.type}</td><td>{r.typeOk ? 'Yes' : 'No'}</td><td>{r.retrievalOk === null ? 'n/a' : r.retrievalOk ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
+        </details>
+        <p class="note mt-4">A small, hand-written test set measures behaviour on expected questions; it cannot prove the absence of errors. Extractive answers cannot invent facts, but they can quote a true sentence that only partly answers the question.</p>
+      </>) : <p class="muted">The evaluation has not been run for this build.</p>}
+    </section>
+
+    <section aria-labelledby="p-h"><h2 id="p-h">Privacy</h2>
+      <ul>
+        <li>No analytics, advertising, cookies or server-side code. The site is static files.</li>
+        <li>Questions, job descriptions and settings stay in your browser tab. Nothing is sent to any server.</li>
+        <li>Stored in this browser only: <code>ak-theme</code> (colour theme), <code>ak-mode</code> (what brings you here), <code>ak-semantic</code> (whether you enabled semantic search), and cached model files if you enabled it.</li>
+        <li>If you enable semantic search, your browser downloads the library from jsDelivr and the model from the Hugging Face hub; those services see an ordinary download request.</li>
+      </ul>
+      <button type="button" class="btn ghost mt-4" id="clear-all">Clear everything this site stored in this browser</button>
+      <p class="small muted mt-2" id="clear-msg" role="status"></p>
+    </section>
+
+    <section aria-labelledby="d-h"><h2 id="d-h">This device</h2>
+      <dl class="facts mt-3" id="caps"><dt>Checking…</dt><dd></dd></dl>
+      <p class="small muted mt-3">Level 1 needs only JavaScript. Semantic search needs Web Workers and WebAssembly. Generative models would also need WebGPU and several gigabytes of free memory.</p>
+    </section>
+
+    <section aria-labelledby="i-h" id="inspector"><h2 id="i-h">Retrieval inspector</h2>
+      <p>See exactly which evidence the assistant would select for a question, with scores and matched terms.</p>
+      <form id="ins" class="ins mt-4" onsubmit="return false"><label class="visually-hidden" for="ins-q">Question</label><input id="ins-q" class="input" placeholder="e.g. What data was used in the icing study?" /><button class="btn" type="submit">Inspect</button></form>
+      <div id="ins-out" class="mt-4" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="l-h"><h2 id="l-h">Limitations</h2>
+      <ul>
+        <li>Lexical retrieval misses questions phrased very differently from the content; synonyms and the optional semantic mode reduce but do not remove this.</li>
+        <li>Rule-based guards catch common instruction-override and private-information phrasings, not every possible phrasing. Because nothing is generated and retrieval is limited to public content, a missed attempt can only surface public content.</li>
+        <li>The job matcher recognises listed skills and synonyms; unusual wording is marked "not assessed" rather than interpreted.</li>
+        <li>Simulations use simplified equations and synthetic data and are labelled as such.</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+<style>
+  .tp section { margin-top: var(--space-7); }
+  .tp section > h2 { font-size: 1.5rem; margin-bottom: var(--space-3); }
+  .tp section p, .tp section li { max-width: var(--measure); }
+  .tp ul { padding-left: 1.1em; } .tp li + li { margin-top: 0.4rem; }
+  .levels { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+  .levels li { padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
+  .levels h3 { font-size: 1.1rem; } .levels p { margin-top: var(--space-2); color: var(--ink-2); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .kpis > div { padding: var(--space-3) var(--space-3) var(--space-3) 0; display: grid; align-content: start; }
+  .kpis .k { font-size: 0.85rem; color: var(--ink-3); }
+  .kpis .v { font-family: var(--font-display); font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); font-weight: 600; }
+  .ins { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); max-width: 760px; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .stack thead { display: none; } .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--rule); } .stack td { border: 0; padding: 3px 0; } }
+</style>
+<script>
+  import { loadKB, esc, safeHref } from '../../scripts/kb.js';
+  import { search } from '../../scripts/retrieval.js';
+  import { answer } from '../../scripts/assistant-core.js';
+  import { clearAll } from '../../scripts/semantic.js';
+
+  const caps = document.getElementById('caps')!;
+  (async () => {
+    const est = (navigator as any).storage?.estimate ? await (navigator as any).storage.estimate() : null;
+    const gpu = 'gpu' in navigator ? (await (navigator as any).gpu.requestAdapter().catch(() => null)) !== null : false;
+    const list: [string, string][] = [
+      ['JavaScript', 'Yes'], ['Web Workers', typeof Worker !== 'undefined' ? 'Yes' : 'No'], ['WebAssembly', typeof WebAssembly === 'object' ? 'Yes' : 'No'],
+      ['WebGPU', gpu ? 'Available' : 'Not available'], ['Cache Storage', 'caches' in self ? 'Yes' : 'No'],
+      ['Storage quota', est?.quota ? `${(est.quota / 1e9).toFixed(1)} GB available to sites` : 'Unknown'],
+    ];
+    caps.innerHTML = list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  })();
+
+  document.getElementById('clear-all')!.addEventListener('click', async () => {
+    try { ['ak-theme', 'ak-mode', 'ak-semantic'].forEach((k) => localStorage.removeItem(k)); } catch {}
+    await clearAll();
+    delete document.documentElement.dataset.theme; delete document.documentElement.dataset.mode;
+    document.getElementById('clear-msg')!.textContent = 'Cleared: settings and any cached model files.';
+  });
+
+  const q = document.getElementById('ins-q') as HTMLInputElement, out = document.getElementById('ins-out')!;
+  document.getElementById('ins')!.addEventListener('submit', async () => {
+    const kb = await loadKB();
+    const hits = search(kb.index, q.value, { k: 8 });
+    const r = answer(kb.index, q.value, {});
+    const used = new Set((r.items || []).map((i: any) => i.id));
+    out.innerHTML = `<p class="small">Decision: <strong>${esc(r.type)}</strong>${r.unknown?.length ? ` · terms not found anywhere: ${r.unknown.map((u: string) => esc(u)).join(', ')}` : ''}</p>` +
+      (hits.length ? `<div class="scroll"><table><thead><tr><th>#</th><th>Chunk</th><th>Kind</th><th>BM25</th><th>Matched</th><th>Used</th></tr></thead><tbody>${hits.map((h: any, i: number) => `<tr><td class="num">${i + 1}</td><td><a href="${esc(safeHref(h.chunk.href))}">${esc(h.chunk.title)}</a></td><td>${esc(h.chunk.kind)}</td><td class="num">${h.score.toFixed(2)}</td><td>${esc(h.matched.join(', '))}</td><td>${used.has(h.chunk.id) ? 'Yes' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No chunk matched.</p>');
+  });
+</script>

@@ -1,0 +1,84 @@
+# Project case studies. `status`: completed | ongoing | experimental | proposed
+# `depth`: case-study (full page) | brief (listed only)
+# Fields marked null are unknown in the verified sources and are shown as "not reported".
+- id: icing-prediction-benchmark
+  depth: case-study
+  status: completed
+  title: Multi-horizon wind turbine icing prediction
+  period: Published 2026
+  context: Doctoral research, Coventry University, with partners at the University of Kent, Université Laval and Nergica
+  summary: A benchmark of five machine-learning and deep-learning models that predict turbine icing 1, 6 and 24 hours ahead, and of what icing sensors and weather forecasts add.
+  problem: Icing cuts the output of wind turbines in cold climates. Operators need to know hours ahead whether it is coming, so that icing protection and operations can respond.
+  motivation: Earlier machine-learning studies mostly used SCADA data alone and short horizons, which limited their operational value. Newly available icing-sensor data and liquid water content forecasts made longer horizons worth testing.
+  data: One winter (December 2023 to April 2024) of high-resolution SCADA, on-site meteorological, icing-measurement and weather-forecast data from a single cold-climate turbine. Partner data, not public.
+  methodology:
+    - Icing prediction at 1, 6 and 24 hour horizons, evaluated with F1-score.
+    - Strictly chronological validation.
+    - Four input configurations of increasing richness, from SCADA and meteorological data to icing indicators and forecast variables including liquid water content.
+    - Three ensembles (Random Forest, XGBoost, LightGBM) and two sequence models (CNN-LSTM, GRU).
+  implementation: Python. Further implementation detail is in the open-access article.
+  results:
+    - Mean F1 rose from 0.78 to 0.85 at 1 hour with icing indicators and liquid water content.
+    - Forecast-based inputs raised mean F1 from 0.70 to 0.83 at 6 hours and from 0.46 to 0.75 at 24 hours.
+    - With rich inputs, lightweight ensembles matched the deep networks.
+  evaluation: F1-score, which accounts for both missed and false icing alarms, under chronological splits so that no future information leaks into training.
+  limitations:
+    - One turbine at one site over one winter.
+    - No operational deployment is reported.
+  technologies: [Python, Random Forest, XGBoost, LightGBM, CNN-LSTM, GRU]
+  links:
+    - label: Open-access article
+      url: https://doi.org/10.1016/j.coldregions.2026.104940
+  repository: null
+  repositoryNote: Code and partner data are not public. The article is open access.
+  publications: [kallarappayi-2026-crst]
+  themes: [intelligent-forecasting, multi-source-data]
+  source: article2026
+
+- id: chest-xray-decision-support
+  depth: brief
+  status: completed
+  title: Clinical decision support from chest X-rays
+  period: 2022 to 2023
+  context: MSc Data Science project, Coventry University
+  summary: Convolutional neural networks (DenseNet121, EfficientNet, SE-ResNeXt50) classifying pneumonia and tuberculosis from chest X-ray images, with a Flask web interface.
+  technologies: [Python, CNN transfer learning, DenseNet121, EfficientNet, SE-ResNeXt50, Flask]
+  results: []
+  themes: []
+  source: cv
+
+- id: vertical-search-engine
+  depth: brief
+  status: completed
+  title: Vertical search engine for a university website
+  period: 2022 to 2023
+  context: MSc coursework, Coventry University
+  summary: A web crawler for the Coventry University website with indexing, scheduling and query processing using NLP, TF-IDF and the vector space model.
+  technologies: [Python, Web crawling, TF-IDF, Vector space model, NLP]
+  results: []
+  themes: []
+  source: cv
+
+- id: rain-prediction-pyspark
+  depth: brief
+  status: completed
+  title: Next-day rain prediction at scale
+  period: 2022 to 2023
+  context: MSc coursework, Coventry University
+  summary: A PySpark pipeline for next-day rain prediction in Australia, covering data cleaning, feature engineering, logistic regression, decision trees and random forests.
+  technologies: [PySpark, Logistic regression, Decision tree, Random forest]
+  results: []
+  themes: []
+  source: cv
+
+- id: sql-databases
+  depth: brief
+  status: completed
+  title: Relational database projects
+  period: 2022 to 2023
+  context: MSc coursework, Coventry University
+  summary: SQL database projects in Oracle and MySQL using joins, sub-queries and pivot tables.
+  technologies: [SQL, Oracle, MySQL]
+  results: []
+  themes: []
+  source: cv

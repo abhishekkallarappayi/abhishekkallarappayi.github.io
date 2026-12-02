@@ -1,0 +1,65 @@
+# Single source of truth for personal and positioning facts.
+# Every fact carries a `source` key that matches an entry in sources.yaml.
+# Do not add anything here that is not in the owner's verified knowledge base or a public record.
+- id: owner
+  name: Abhishek Kallarappayi
+  givenName: Abhishek
+  familyName: Kallarappayi
+  role: Doctoral researcher in machine learning
+  affiliation: Coventry University
+  centre: Research Centre for Computational Science and Mathematical Modelling
+  positioning: Machine learning researcher · Time-series forecasting · Applied data science
+  headline: Forecasting what complex engineering systems will do next, from real sensor and weather data.
+  statement: >-
+    I am a final-year PhD researcher at Coventry University. I build and evaluate machine-learning
+    and deep-learning models on multi-source operational data. My doctoral research forecasts wind
+    turbine icing up to 24 hours ahead and models the power losses that icing causes.
+  availability: Thesis submission expected December 2026. Available for research and data science roles from January 2027.
+  location: United Kingdom
+  email: abhishekknambiar@gmail.com
+  photo: null
+  links:
+    - label: LinkedIn
+      url: https://www.linkedin.com/in/abhishek-kallarappayi-875926227/
+    - label: Coventry University research profile
+      url: https://pureportal.coventry.ac.uk/en/persons/abhishek-kallarappayi/
+  bio:
+    - >-
+      I am a doctoral researcher in the Research Centre for Computational Science and Mathematical
+      Modelling at Coventry University, with thesis submission expected in December 2026. My work applies
+      machine learning, deep learning and time-series forecasting to wind turbine icing and the power
+      losses it causes in cold climates.
+    - >-
+      As first author of a 2026 article in Cold Regions Science and Technology, I benchmarked five
+      machine-learning and deep-learning models at 1-, 6- and 24-hour horizons. The study showed that
+      richer physical inputs, rather than deeper networks, drove predictive performance, and that
+      lightweight ensemble models matched deep networks once they had those inputs.
+    - >-
+      Before the PhD I completed an MSc in Data Science at Coventry University with Distinction and the
+      Course Tutor's Prize for Best Performing Student, after a BSc in Computer Science at the University
+      of Calicut and five years running my own media and modelling agency in Kerala. From 2023 to 2026 I
+      supported Data Science teaching and assessment at Coventry, and I am an Associate Fellow of the
+      Higher Education Academy.
+  journey:
+    - period: 2013 to 2016
+      text: BSc Computer Science at the University of Calicut, India.
+    - period: 2017 to 2022
+      text: Ran a media production and modelling agency in Kerala, managing a roster of more than 200 models and working with over 100 photographers and artists.
+    - period: 2022 to 2023
+      text: MSc Data Science at Coventry University. Projects in computer vision, information retrieval, big data and SQL. Graduated with Distinction.
+    - period: 2023 onwards
+      text: PhD on machine learning for wind turbines in cold climates, with research partners in the UK and Canada, alongside Data Science teaching support.
+  principles:
+    - title: Evaluate the way the model will be used
+      text: Validation is strictly chronological, so reported performance reflects what an operator would experience in practice.
+      source: cv
+    - title: Treat data as measurement, not ground truth
+      text: SCADA, meteorological, icing-sensor and weather-forecast data differ in resolution, coverage and reliability, and some instruments can themselves be affected by ice.
+      source: cv
+    - title: Prefer the simplest model the evidence supports
+      text: In the published benchmark, lightweight ensembles matched deep networks once they were given physically meaningful inputs.
+      source: article2026
+    - title: State the limits
+      text: The published results come from one turbine over one winter. Transfer between turbines and sites is the next question, not an assumption.
+      source: article2026
+  source: cv

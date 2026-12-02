@@ -1,0 +1,30 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { data } from '../../lib/data';
+import { url, ymLabel, readingMinutes } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.blog.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = await data();
+const related = d.blog.filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t))).slice(0, 3);
+const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title, datePublished: post.data.date.toISOString().slice(0, 10), author: { '@type': 'Person', name: d.profile.name } };
+---
+<Base title={post.data.title} description={post.data.description} jsonLd={ld} ogType="article">
+  <article class="wrap post">
+    <header class="page-head">
+      <p class="kicker"><a href={url('/blog/')}>Writing</a> · {ymLabel(post.data.date)} · {readingMinutes(post.body ?? '')} min read</p>
+      <h1>{post.data.title}</h1>
+      <p>{post.data.description}</p>
+      <ul class="tags mt-4">{post.data.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+    </header>
+    <div class="prose mt-6"><Content /></div>
+    {related.length > 0 && <aside class="mt-7"><h2 class="rel-h">Related</h2><ul>{related.map((r) => <li><a href={url(`/blog/${r.id}/`)}>{r.data.title}</a></li>)}</ul></aside>}
+  </article>
+</Base>
+<style>.rel-h { font-size: 1.2rem; } .post :global(.katex-display) { overflow-x: auto; overflow-y: hidden; }</style>

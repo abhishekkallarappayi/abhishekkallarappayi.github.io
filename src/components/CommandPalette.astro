@@ -1,0 +1,34 @@
+---
+// Command palette: Ctrl/Cmd+K or the Search button. Natural-language intents, page and evidence search.
+---
+<dialog id="palette" aria-labelledby="palette-title">
+  <form method="dialog" class="pal-form" role="search" onsubmit="return false">
+    <h2 id="palette-title" class="visually-hidden">Search or ask</h2>
+    <div class="pal-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="pal-input" type="search" autocomplete="off" spellcheck="false" placeholder="Try: publications about deep learning" aria-label="Search or ask a question" aria-controls="pal-list" aria-autocomplete="list" role="combobox" aria-expanded="true" />
+      <button type="button" class="icon-btn" id="pal-close" aria-label="Close">Esc</button>
+    </div>
+    <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+    <p class="pal-foot small"><span id="pal-status" role="status">Type to search pages and verified evidence.</span> <span class="pal-keys"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open</span></p>
+  </form>
+</dialog>
+
+<style is:global>
+  #palette { width: min(680px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 48px)); margin: 8vh auto auto; padding: 0; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--bg); color: var(--ink); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.35); }
+  #palette::backdrop { background: rgb(8 16 24 / 0.45); }
+  .pal-form { display: flex; flex-direction: column; max-height: inherit; }
+  .pal-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule); }
+  .pal-bar > svg { width: 20px; height: 20px; color: var(--ink-3); flex: none; }
+  .pal-bar input { flex: 1; border: 0; background: transparent; font-size: 1.05rem; min-height: 44px; outline: none; }
+  .pal-bar input::-webkit-search-cancel-button { display: none; }
+  #pal-list { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; flex: 1; }
+  #pal-list li[role='option'] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.15rem 0.8rem; padding: 0.6rem 0.7rem; border-radius: 4px; cursor: pointer; }
+  #pal-list li[aria-selected='true'] { background: var(--surface-2); }
+  #pal-list .k { font-size: 0.78rem; color: var(--ink-3); padding-top: 0.15rem; }
+  #pal-list .t { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pal-list .s { grid-column: 2; font-size: 0.86rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pal-list li.group { font-size: 0.78rem; color: var(--ink-3); padding: 0.6rem 0.7rem 0.2rem; }
+  .pal-foot { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.9rem; border-top: 1px solid var(--rule); color: var(--ink-3); }
+  @media (max-width: 560px) { #palette { margin-top: 12px; } #pal-list li[role='option'] { grid-template-columns: minmax(0, 1fr); } #pal-list .s { grid-column: 1; } .pal-keys { display: none; } }
+</style>

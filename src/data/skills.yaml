@@ -1,0 +1,213 @@
+# Skills with evidence levels (from the owner's Technical_Skills record).
+# level: demonstrated (verifiable output) | coursework (MSc coursework) | listed (on CV, no public example yet)
+# `evidence` lists ids of publications, projects or roles that show the skill. `aliases` drive the job matcher.
+- id: python
+  name: Python
+  group: Programming
+  level: demonstrated
+  evidence: [icing-prediction-benchmark, gta, yoshops]
+  aliases: [python, pandas, numpy, python3]
+- id: r
+  name: R
+  group: Programming
+  level: demonstrated
+  evidence: [gta]
+  aliases: [r, r language, rstudio, tidyverse]
+- id: sql
+  name: SQL (Oracle, MySQL)
+  group: Programming
+  level: coursework
+  evidence: [sql-databases]
+  aliases: [sql, mysql, oracle, relational database, relational databases, databases]
+- id: pyspark
+  name: PySpark
+  group: Programming
+  level: coursework
+  evidence: [rain-prediction-pyspark]
+  aliases: [pyspark, spark, apache spark, big data]
+- id: scikit-learn
+  name: scikit-learn
+  group: Machine learning
+  level: listed
+  evidence: []
+  aliases: [scikit-learn, sklearn, scikit learn]
+- id: pytorch
+  name: PyTorch
+  group: Deep learning
+  level: listed
+  evidence: []
+  aliases: [pytorch, torch]
+- id: tensorflow
+  name: TensorFlow and Keras
+  group: Deep learning
+  level: listed
+  evidence: []
+  aliases: [tensorflow, keras]
+- id: random-forest
+  name: Random Forest
+  group: Machine learning
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark]
+  aliases: [random forest, random forests, ensemble methods, ensembles, tree-based models, decision trees]
+- id: xgboost
+  name: XGBoost
+  group: Machine learning
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark]
+  aliases: [xgboost, gradient boosting, boosted trees, gbm]
+- id: lightgbm
+  name: LightGBM
+  group: Machine learning
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark]
+  aliases: [lightgbm, gradient boosting]
+- id: cnn-lstm
+  name: CNN-LSTM
+  group: Deep learning
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark]
+  aliases: [cnn-lstm, lstm, recurrent neural networks, rnn, deep learning, neural networks, sequence models]
+- id: gru
+  name: GRU
+  group: Deep learning
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark]
+  aliases: [gru, recurrent neural networks, rnn, deep learning, sequence models]
+- id: cnn-transfer
+  name: CNN transfer learning for images
+  group: Deep learning
+  level: coursework
+  evidence: [chest-xray-decision-support]
+  aliases: [computer vision, image classification, cnn, convolutional neural networks, transfer learning]
+- id: time-series-forecasting
+  name: Multi-horizon time-series forecasting
+  group: Forecasting
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, icing-prediction-benchmark, intelligent-forecasting]
+  aliases: [time series, time-series, forecasting, time-series forecasting, multi-horizon forecasting, temporal data, sequential data]
+- id: nwp
+  name: Numerical weather prediction inputs
+  group: Forecasting
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, multi-source-data]
+  aliases: [numerical weather prediction, nwp, weather forecasts, weather data, meteorological data, meteorology]
+- id: chronological-validation
+  name: Chronological (leakage-free) validation
+  group: Research methods
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, multi-source-data]
+  aliases: [validation, model validation, cross-validation, backtesting, time-series validation, leakage, model evaluation, evaluation]
+- id: feature-engineering
+  name: Feature engineering for time series
+  group: Data
+  level: demonstrated
+  evidence: [multi-source-data, doctoral-researcher]
+  aliases: [feature engineering, feature extraction, preprocessing, data preprocessing]
+- id: data-integration
+  name: Multi-source data integration
+  group: Data
+  level: demonstrated
+  evidence: [multi-source-data, doctoral-researcher]
+  aliases: [data integration, data fusion, sensor data, multi-source data, heterogeneous data, data pipelines, data wrangling]
+- id: data-cleaning
+  name: Data cleaning
+  group: Data
+  level: demonstrated
+  evidence: [yoshops, multi-source-data]
+  aliases: [data cleaning, data quality, data preparation]
+- id: scada
+  name: Wind turbine SCADA data
+  group: Domain
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, multi-source-data]
+  aliases: [scada, wind turbine data, condition monitoring data, operational data, industrial data]
+- id: wind-energy
+  name: Wind energy and turbine icing
+  group: Domain
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst, intelligent-forecasting, physics-aware-modelling]
+  aliases: [wind energy, wind power, renewable energy, renewables, icing, cold climate, energy, energy systems]
+- id: physics-guided
+  name: Physics-guided analysis
+  group: Research methods
+  level: demonstrated
+  evidence: [physics-aware-modelling]
+  aliases: [physics-informed, physics-guided, hybrid modelling, physics-based modelling]
+- id: statistics
+  name: Applied statistics
+  group: Research methods
+  level: demonstrated
+  evidence: [gta]
+  aliases: [statistics, statistical analysis, statistical modelling, applied statistics]
+- id: classical-ml
+  name: Classical ML (SVM, KNN, logistic and polynomial regression, K-means)
+  group: Machine learning
+  level: coursework
+  evidence: [rain-prediction-pyspark]
+  aliases: [machine learning, classification, regression, svm, knn, logistic regression, clustering, supervised learning]
+- id: information-retrieval
+  name: Information retrieval (TF-IDF, vector space model)
+  group: Machine learning
+  level: coursework
+  evidence: [vertical-search-engine]
+  aliases: [information retrieval, search, nlp, natural language processing, tf-idf, text mining]
+- id: power-bi
+  name: Power BI
+  group: Visualisation
+  level: demonstrated
+  evidence: [yoshops]
+  aliases: [power bi, powerbi, dashboards, business intelligence, bi]
+- id: tableau
+  name: Tableau
+  group: Visualisation
+  level: demonstrated
+  evidence: [yoshops]
+  aliases: [tableau, dashboards, data visualisation, data visualization]
+- id: matplotlib
+  name: Matplotlib, Seaborn and Plotly
+  group: Visualisation
+  level: coursework
+  evidence: []
+  aliases: [matplotlib, seaborn, plotly, data visualisation, data visualization, visualisation, visualization]
+- id: flask
+  name: Flask
+  group: Tools
+  level: coursework
+  evidence: [chest-xray-decision-support]
+  aliases: [flask, web application, web app, api]
+- id: latex
+  name: LaTeX
+  group: Tools
+  level: listed
+  evidence: []
+  aliases: [latex]
+- id: scientific-writing
+  name: Scientific writing and publication
+  group: Communication
+  level: demonstrated
+  evidence: [kallarappayi-2026-crst]
+  aliases: [scientific writing, academic writing, publications, peer-reviewed publications, publishing, research papers, written communication]
+- id: teaching
+  name: Teaching support in data science
+  group: Communication
+  level: demonstrated
+  evidence: [gta, atf, afhea]
+  aliases: [teaching, tutoring, lab sessions, tutorials, higher education, mentoring, explaining technical concepts]
+- id: assessment
+  name: Assessment, marking and feedback
+  group: Communication
+  level: demonstrated
+  evidence: [gta, atf]
+  aliases: [marking, assessment, feedback, moderation]
+- id: collaboration
+  name: International research collaboration
+  group: Communication
+  level: demonstrated
+  evidence: [doctoral-researcher, kallarappayi-2026-crst]
+  aliases: [collaboration, teamwork, stakeholder engagement, industry partners, international collaboration, cross-functional]
+- id: stakeholder-management
+  name: Stakeholder and client management
+  group: Professional
+  level: demonstrated
+  evidence: [agency]
+  aliases: [stakeholder management, client management, leadership, project management, entrepreneurship]

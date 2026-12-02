@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url, ymLabel, sortKey } from '../lib/site';
+const d = await data();
+type M = { key: number; when: string; cat: string; title: string; text: string; href?: string };
+const items: M[] = [
+  ...d.education.map((e) => ({ key: sortKey(e.data.start), when: `${e.data.start} – ${e.data.end ?? 'present'}`, cat: 'education', title: `${e.data.qualification}, ${e.data.institution}`, text: e.data.result ?? (e.data.end ? '' : 'In progress'), href: url('/cv/#education') })),
+  ...d.experience.map((e) => ({ key: sortKey(e.data.start), when: `${ymLabel(e.data.start)} – ${ymLabel(e.data.end)}`, cat: e.data.category === 'teaching' ? 'teaching' : e.data.category === 'research' ? 'research' : 'employment', title: e.data.title, text: e.data.organisation, href: url(`/cv/#${e.id}`) })),
+  ...d.publications.map((p) => ({ key: sortKey(p.data.onlineDate ?? p.data.date), when: ymLabel(p.data.onlineDate ?? p.data.date), cat: 'publication', title: p.data.title, text: `${p.data.venue}. ${p.data.ownerRole}.`, href: url(`/publications/${p.id}/`) })),
+  ...d.events.map((e) => ({ key: sortKey(e.data.start), when: ymLabel(e.data.start), cat: 'conference', title: e.data.name, text: e.data.role, href: url(`/talks/#${e.id}`) })),
+  ...d.awards.filter((a) => a.data.year).map((a) => ({ key: sortKey(a.data.date ?? a.data.year!), when: a.data.date ? ymLabel(a.data.date) : String(a.data.year), cat: 'award', title: a.data.title, text: a.data.body, href: url('/cv/#awards') })),
+].sort((a, b) => b.key - a.key);
+const cats = [['research', 'Research'], ['publication', 'Publications'], ['conference', 'Conferences'], ['teaching', 'Teaching'], ['education', 'Education'], ['award', 'Awards'], ['employment', 'Other employment']];
+const years = [...new Set(items.map((i) => Math.floor(i.key / 100)))];
+---
+<Base title="Career timeline" description="Education, research milestones, teaching, publications, conferences and employment in one filterable timeline.">
+  <header class="page-head wrap">
+    <p class="kicker">Timeline</p>
+    <h1>Career timeline</h1>
+    <p>Everything dated, newest first. Filter by category; all items remain available in the CV. Awards without a recorded year are listed in the CV only.</p>
+  </header>
+  <div class="wrap">
+    <div class="chips mt-6 no-print" role="group" aria-label="Filter by category">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true">All</button>
+      {cats.map(([id, l]) => <button type="button" class="chip" data-cat={id} aria-pressed="false">{l}</button>)}
+    </div>
+    <p class="small muted mt-3" id="tl-count" role="status" aria-live="polite">{items.length} milestones</p>
+    <ol class="tl" role="list">
+      {years.map((y) => (
+        <li class="tl-year" data-year={y}>
+          <h2 class="tl-y num">{y}</h2>
+          <ol role="list">
+            {items.filter((i) => Math.floor(i.key / 100) === y).map((i) => (
+              <li class="tl-item" data-cat={i.cat}>
+                <span class:list={['tl-dot', i.cat]} aria-hidden="true"></span>
+                <p class="small muted"><span class="tl-cat">{cats.find((c) => c[0] === i.cat)?.[1]}</span> · {i.when}</p>
+                <h3>{i.href ? <a href={i.href}>{i.title}</a> : i.title}</h3>
+                {i.text && <p class="muted">{i.text}</p>}
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .tl { list-style: none; padding: 0; margin-top: var(--space-6); }
+  .tl-year { display: grid; grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); gap: var(--space-5); border-top: 2px solid var(--ink); padding-top: var(--space-4); margin-top: var(--space-6); }
+  .tl-y { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
+  .tl-year > ol { list-style: none; padding: 0; }
+  .tl-item { position: relative; padding: 0 0 var(--space-5) 1.6rem; border-left: 1px solid var(--rule); margin-left: 0.35rem; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot { position: absolute; left: -6px; top: 0.35rem; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink-3); }
+  .tl-dot.publication { border-color: var(--accent); background: var(--accent); }
+  .tl-dot.research { border-color: var(--data); background: var(--data); }
+  .tl-dot.conference { border-color: var(--data); }
+  .tl-dot.teaching { border-color: var(--ok); }
+  .tl-dot.award { border-color: var(--warn); background: var(--warn); }
+  .tl-item h3 { font-family: var(--font-text); font-size: 1.02rem; font-weight: 600; margin-top: 0.15rem; }
+  .tl-item h3 a { color: var(--ink); }
+  .tl-cat { font-weight: 600; color: var(--ink-2); }
+  @media (max-width: 600px) { .tl-year { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
+</style>
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')].filter((b) => b.tagName === 'BUTTON');
+  const items = [...document.querySelectorAll<HTMLElement>('.tl-item')];
+  const count = document.getElementById('tl-count')!;
+  let active = new Set<string>();
+  function apply() {
+    let n = 0;
+    items.forEach((i) => { const ok = !active.size || active.has(i.dataset.cat!); i.hidden = !ok; if (ok) n++; });
+    document.querySelectorAll<HTMLElement>('.tl-year').forEach((y) => { y.hidden = !y.querySelector('.tl-item:not([hidden])'); });
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === 'all' ? !active.size : active.has(c.dataset.cat!))));
+    count.textContent = `${n} milestone${n === 1 ? '' : 's'}`;
+  }
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const cat = c.dataset.cat!;
+    if (cat === 'all') active.clear(); else active.has(cat) ? active.delete(cat) : active.add(cat);
+    apply();
+  }));
+</script>

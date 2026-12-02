@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+const tools = [
+  { href: '/lab/assistant/', title: 'Portfolio assistant', kind: 'Retrieval', text: 'Ask about research, publications, skills or experience. Answers quote verified content with numbered sources, and say so when the site has no answer.', status: 'Working' },
+  { href: '/lab/graph/', title: 'Research knowledge graph', kind: 'Explorer', text: 'Questions, publications, methods, data, concepts and findings, linked only where the content supports the link.', status: 'Working' },
+  { href: '/lab/matcher/', title: 'Skills-to-job matcher', kind: 'Local text analysis', text: 'Paste a job description. See which requirements have evidence, where, and which have none. No scores, nothing sent anywhere.', status: 'Working' },
+  { href: '/lab/brief/', title: 'Professional brief', kind: 'Template', text: 'A one-page profile for a chosen purpose, assembled from verified facts and ready to print.', status: 'Working' },
+  { href: '/lab/forecasting/', title: 'Forecasting playground', kind: 'Computation', text: 'Change horizon, noise and seasonality, and watch error and prediction-interval coverage respond. Synthetic data.', status: 'Working' },
+  { href: '/lab/icing/', title: 'Icing, power and anomaly simulator', kind: 'Simulation', text: 'A simplified textbook model of ice accretion and power loss, with a residual-based detector you can tune.', status: 'Working' },
+  { href: '/lab/transfer/', title: 'Where the methods transfer', kind: 'Explorer', text: 'How the techniques in this research could apply elsewhere, keeping demonstrated work apart from hypothetical use.', status: 'Working' },
+  { href: '/lab/transparency/', title: 'AI transparency', kind: 'Documentation', text: 'How each feature works, what it can and cannot do, measured evaluation results, privacy, and a retrieval inspector.', status: 'Working' },
+];
+---
+<Base title="AI Lab" description="Browser-based AI and machine-learning tools: evidence-grounded assistant, research graph, job matcher, forecasting and icing simulations, and a transparency dashboard.">
+  <header class="page-head wrap">
+    <p class="kicker">AI Lab</p>
+    <h1>Tools that show their working</h1>
+    <p>Everything here runs in your browser on this site's public content or on synthetic data. Each tool says plainly whether its output is retrieved, computed, simulated or templated. None of it generates text with a language model.</p>
+  </header>
+  <div class="wrap">
+    <ul class="lab" role="list">
+      {tools.map((t) => (
+        <li>
+          <p class="small muted">{t.kind}</p>
+          <h2><a href={url(t.href)}>{t.title}</a></h2>
+          <p class="mt-2 muted">{t.text}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="note mt-6">Optional extras such as semantic search download a model only after you agree, and say how large it is while downloading. A generative chat model is not part of this site yet; the <a href={url('/lab/transparency/')}>transparency page</a> explains why.</p>
+  </div>
+</Base>
+<style>
+  .lab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-7); margin-top: var(--space-6); border-top: 2px solid var(--ink); }
+  .lab li { padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); }
+  .lab h2 { font-size: 1.35rem; margin-top: var(--space-1); }
+  .lab h2 a { color: var(--ink); text-decoration: none; }
+  .lab h2 a:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+</style>

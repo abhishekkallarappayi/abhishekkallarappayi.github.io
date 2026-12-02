@@ -1,0 +1,55 @@
+# Builds, tests and deploys the site to GitHub Pages.
+# Manual trigger only until the owner authorises launch (see DEPLOYMENT.md). To deploy on every push
+# to main after launch, add:  push: { branches: [main] }  under `on:`.
+name: Build, test and deploy
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://abhishekkallarappayi.github.io
+      BASE_PATH: /
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npx astro build
+      - name: Check internal links
+        run: node scripts/check-links.mjs dist
+      - name: Evaluate AI features (fails on regression)
+        run: node scripts/eval-assistant.mjs
+      - name: Rebuild with fresh evaluation results
+        run: npx astro build
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

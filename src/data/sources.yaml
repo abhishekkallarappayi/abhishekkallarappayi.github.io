@@ -1,0 +1,39 @@
+# Evidence sources. Every fact elsewhere points to one of these ids.
+# `public: false` sources are the owner's private documents: they are named, never linked or published.
+- id: cv
+  label: Owner's CV (master version, November 2026)
+  public: false
+  checked: 2026-12-02
+- id: kb
+  label: Owner's verified candidate knowledge base (November 2026)
+  public: false
+  checked: 2026-12-02
+- id: article2026
+  label: Kallarappayi et al. (2026), Cold Regions Science and Technology 248, 104940
+  url: https://doi.org/10.1016/j.coldregions.2026.104940
+  public: true
+  checked: 2026-12-02
+- id: pure-article
+  label: Coventry University research portal record of the 2026 article
+  url: https://pureportal.coventry.ac.uk/en/publications/machine-and-deep-learning-models-for-wind-turbine-icing-predictio/
+  public: true
+  checked: 2026-12-02
+- id: pure-winterwind
+  label: Coventry University research portal record of the Winterwind 2026 abstract
+  url: https://pureportal.coventry.ac.uk/en/publications/machine-learning-ordeep-learning-the-role-of-ice-sensors-and-weat/
+  public: true
+  checked: 2026-11-30
+- id: pure-profile
+  label: Coventry University research portal profile
+  url: https://pureportal.coventry.ac.uk/en/persons/abhishek-kallarappayi/
+  public: true
+  checked: 2026-12-02
+- id: kar-article
+  label: Kent Academic Repository record of the 2026 article
+  url: https://kar.kent.ac.uk/115547/
+  public: true
+  checked: 2026-12-02
+- id: thesis-description
+  label: Owner's description of ongoing doctoral work, approved for qualitative public description on 2 December 2026 (no unpublished results)
+  public: false
+  checked: 2026-12-02

@@ -1,0 +1,23 @@
+- id: phd
+  qualification: PhD
+  institution: Coventry University
+  unit: Research Centre for Computational Science and Mathematical Modelling
+  start: 2023
+  end: null
+  detail: "Thesis (working title): Intelligent Wind Turbines for Cold Climates. Submission expected December 2026."
+  supervisors: Dr AmirHosein Sadeghimanesh, Prof. James Brusey, Dr Jonathan Nixon and Charles Godreau (as listed on the Coventry University research portal)
+  source: pure-profile
+- id: msc
+  qualification: MSc Data Science
+  institution: Coventry University
+  start: 2022
+  end: 2023
+  result: Distinction
+  detail: Modules included Machine Learning, Principles of Data Science, Information Retrieval, Big Data Management and Data Visualisation, Data Management Systems, and Programming in R and Python. Awarded the Course Tutor's Prize for Best Performing Student.
+  source: cv
+- id: bsc
+  qualification: BSc Computer Science
+  institution: University of Calicut, India
+  start: 2013
+  end: 2016
+  source: cv

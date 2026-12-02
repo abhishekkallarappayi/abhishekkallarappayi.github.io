@@ -1,0 +1,83 @@
+# Roles. `category`: research | teaching | industry | enterprise
+- id: doctoral-researcher
+  category: research
+  title: Doctoral Researcher
+  organisation: Coventry University
+  unit: Research Centre for Computational Science and Mathematical Modelling
+  start: 2023
+  end: null
+  basis: PhD
+  points:
+    - Benchmarked five machine-learning and deep-learning models for wind turbine icing prediction at 1-, 6- and 24-hour horizons; first author of the resulting 2026 article in Cold Regions Science and Technology.
+    - Integrated and pre-processed turbine SCADA, on-site meteorological, icing-sensor and numerical weather prediction data that differ in resolution, coverage and reliability.
+    - Designed strictly chronological validation and engineered time-series features so that reported performance reflects what an operator would experience.
+    - Combined atmospheric icing physics with data-driven analysis to assess icing severity and the turbine's operational response.
+    - Developed and evaluated predictive models for icing-related power losses to support operational performance assessment.
+    - Collaborated with research partners at Université Laval, Icetek and Nergica in Canada; visited Vestas on the Isle of Wight and attended Winterwind 2026 in Sweden.
+  skills: [python, random-forest, xgboost, lightgbm, cnn-lstm, gru, time-series-forecasting, feature-engineering, chronological-validation, scada, nwp, scientific-writing]
+  source: cv
+
+- id: gta
+  category: teaching
+  title: Graduate Teaching Assistant (PhD Student Worker), Data Science
+  organisation: Coventry University
+  start: 2023-05
+  end: 2026-09
+  basis: Part-time, alongside doctoral research
+  points:
+    - Marked undergraduate and postgraduate Data Science assignments against established assessment criteria, with constructive written feedback aligned to module learning outcomes.
+    - Supported laboratory sessions and tutorials in Python, R, statistics and machine learning.
+  skills: [python, r, statistics, teaching, assessment]
+  source: cv
+
+- id: atf
+  category: teaching
+  title: Assistant Teaching Fellow in Data Science
+  organisation: Coventry University
+  start: 2023-03
+  end: 2023-05
+  basis: Full-time, fixed-term
+  points:
+    - Worked with the Course Director to plan postgraduate teaching activities and practical sessions, and contributed to preparing assignments and assessments.
+    - Delivered teaching support, marked coursework and supported assessment moderation.
+  skills: [teaching, assessment]
+  source: cv
+
+- id: yoshops
+  category: industry
+  title: Data Analyst Intern
+  organisation: Yoshops.com (remote)
+  start: 2022-11
+  end: 2023-01
+  basis: Internship
+  points:
+    - Worked on eight analysis projects, including sales and business-performance analysis.
+    - Cleaned data in Python and Power BI, and built Power BI and Tableau dashboards.
+  skills: [python, power-bi, tableau, data-cleaning]
+  source: cv
+
+- id: it-support
+  category: industry
+  title: IT Support
+  organisation: Delaware North UK, Coventry Building Society Arena
+  start: 2022-06
+  end: 2025-08
+  basis: null
+  points:
+    - Supported point-of-sale hardware and software (InfoGenesis, Agilysys) at football matches, concerts and other large events as part of the arena IT team.
+    - Ran pre-event system checks, installed card readers and printers, and troubleshot live systems under time pressure.
+  skills: [technical-support]
+  source: cv
+
+- id: agency
+  category: enterprise
+  title: Sole Proprietor
+  organisation: Aakriti Media and Modelling Agency, Kerala, India
+  start: 2017
+  end: 2022
+  basis: Own business
+  points:
+    - Ran a media production and modelling agency, managing a roster of more than 200 models and collaborating with over 100 photographers and artists.
+    - Organised fashion events and ran virtual pageants over two years with more than 2,000 participants; built and maintained a database of models and artists and managed the brand's social media marketing.
+  skills: [stakeholder-management, event-delivery]
+  source: cv

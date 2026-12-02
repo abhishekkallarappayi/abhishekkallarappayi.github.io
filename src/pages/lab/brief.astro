@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, range } from '../../lib/site';
+const d = await data();
+const P = d.profile;
+const pub = d.publications.find((p) => p.data.type === 'journal-article')!;
+const sk = (groups: string[], level = ['demonstrated']) => d.skills.filter((s) => groups.includes(s.data.group) && level.includes(s.data.level)).map((s) => s.data.name);
+const role = (id: string) => d.experience.find((e) => e.id === id)!;
+const f = pub.data.findings!;
+const result = `Mean F1 for icing prediction rose from ${f[2].baseline.toFixed(2)} to ${f[2].improved.toFixed(2)} at 24 hours and from ${f[1].baseline.toFixed(2)} to ${f[1].improved.toFixed(2)} at 6 hours with forecast-based inputs (${pub.data.venue}, ${pub.data.year}).`;
+const briefs = [
+  { id: 'research', label: 'Research collaboration', title: 'Research profile', points: [
+    `${P.role} at ${P.affiliation}, ${P.centre}. Thesis submission expected December 2026.`,
+    `Research themes: ${d.research.map((r) => r.data.title.toLowerCase()).join('; ')}.`,
+    `First author: "${pub.data.title}", ${pub.data.venue} ${pub.data.volume} (${pub.data.year}), open access.`,
+    result,
+    'Has collaborated with Université Laval, Icetek and Nergica (Canada) and the University of Kent.',
+    `Methods: ${sk(['Machine learning', 'Deep learning', 'Forecasting', 'Research methods']).join(', ')}.`,
+  ] },
+  { id: 'data', label: 'Data science or ML role', title: 'Machine learning and data science profile', points: [
+    `${P.role} at ${P.affiliation}; MSc Data Science (Distinction) and BSc Computer Science.`,
+    `Demonstrated skills: ${sk(['Programming', 'Machine learning', 'Deep learning', 'Forecasting', 'Data']).join(', ')}.`,
+    'Benchmarked five machine-learning and deep-learning models at three forecast horizons on multi-source operational data, with strictly chronological validation.',
+    result + ' Lightweight ensembles matched deep networks once given rich inputs.',
+    `Industry: ${role('yoshops').data.title}, ${role('yoshops').data.organisation} (${range(role('yoshops').data.start, role('yoshops').data.end)}): Python, Power BI and Tableau.`,
+    `Coursework at scale: ${sk(['Programming', 'Machine learning', 'Deep learning'], ['coursework']).join(', ')}.`,
+  ] },
+  { id: 'energy', label: 'Energy forecasting', title: 'Energy forecasting profile', points: [
+    'Doctoral research on machine learning for wind turbines in cold climates: when turbines will ice, how severe it is, and what it costs in lost production.',
+    'Works with turbine SCADA, on-site meteorological, icing-sensor and numerical weather prediction data, including 1-second turbine records.',
+    result,
+    'Ongoing: icing-aware power-loss forecasting compared with the approach already in use at the site, at 1, 6 and 24 hours (results not yet published).',
+    'Visited Vestas on the Isle of Wight; attended Winterwind 2026 in Sweden.',
+  ] },
+  { id: 'teaching', label: 'Teaching role', title: 'Teaching profile', points: [
+    'Associate Fellow of the Higher Education Academy (Advance HE).',
+    `${role('atf').data.title}, ${range(role('atf').data.start, role('atf').data.end)}: planned postgraduate practical sessions with the Course Director; prepared and moderated assessments.`,
+    `${role('gta').data.title}, ${range(role('gta').data.start, role('gta').data.end)}: laboratory and tutorial support in Python, R, statistics and machine learning; undergraduate and postgraduate marking with written feedback.`,
+    "MSc Data Science with Distinction and the Course Tutor's Prize for Best Performing Student.",
+    `Research-active: first-author article in ${pub.data.venue} (${pub.data.year}).`,
+  ] },
+];
+---
+<Base title="Professional brief" description="A one-page professional profile for a chosen purpose, assembled from verified facts and printable.">
+  <header class="page-head wrap no-print">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Template</p>
+    <h1>Professional brief</h1>
+    <p>Choose a purpose to get a one-page profile assembled from facts verified elsewhere on this site. Nothing is invented to improve the fit, and gaps stay gaps.</p>
+  </header>
+  <div class="wrap">
+    <div class="chips mt-6 no-print" role="radiogroup" aria-label="Purpose">
+      {briefs.map((b, i) => <button type="button" class="chip" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-brief={b.id}>{b.label}</button>)}
+    </div>
+    {briefs.map((b, i) => (
+      <article class="brief" id={`brief-${b.id}`} hidden={i !== 0}>
+        <p class="small muted">Generated from verified facts on this site, {new Date().toISOString().slice(0, 10)}. Not written or reviewed by {P.givenName}.</p>
+        <h2>{P.name}</h2>
+        <p class="b-sub">{b.title} · {P.positioning}</p>
+        <ul>{b.points.map((p) => <li>{p}</li>)}</ul>
+        <p class="mt-4">{P.availability}</p>
+        <p class="small mt-4">{P.email} · {P.links[0].url}</p>
+      </article>
+    ))}
+    <div class="btn-row mt-5 no-print"><button type="button" class="btn" id="b-print">Print or save as PDF</button><button type="button" class="btn ghost" id="b-copy">Copy as text</button></div>
+  </div>
+</Base>
+<style>
+  .brief { margin-top: var(--space-5); border-top: 2px solid var(--ink); padding-top: var(--space-4); max-width: 760px; }
+  .brief h2 { font-size: 2rem; margin-top: var(--space-3); }
+  .b-sub { color: var(--ink-2); margin-top: var(--space-2); }
+  .brief ul { margin-top: var(--space-4); padding-left: 1.1em; }
+  .brief li + li { margin-top: 0.5rem; }
+  @media print { .brief { border: 0; } }
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-brief]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll<HTMLElement>('.brief').forEach((a) => { a.hidden = a.id !== `brief-${b.dataset.brief}`; });
+  }));
+  document.getElementById('b-print')!.addEventListener('click', () => window.print());
+  document.getElementById('b-copy')!.addEventListener('click', async (e) => {
+    const a = document.querySelector<HTMLElement>('.brief:not([hidden])')!;
+    const btn = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(a.innerText); btn.textContent = 'Copied'; } catch { btn.textContent = 'Copy refused by browser'; }
+    setTimeout(() => { btn.textContent = 'Copy as text'; }, 2000);
+  });
+</script>

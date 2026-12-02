@@ -1,0 +1,26 @@
+# `year: null` means the year is not yet recorded in the owner's verified sources.
+- id: afhea
+  title: Associate Fellow of the Higher Education Academy (AFHEA)
+  body: Advance HE
+  year: null
+  category: teaching
+  source: cv
+- id: maths-games-2026
+  title: Third Place, UK Final of Mathematical and Logical Games, GP category
+  body: British Federation of Mathematical Games
+  year: 2026
+  date: 2026-05-30
+  category: achievement
+  source: pure-profile
+- id: tutor-prize
+  title: Course Tutor's Prize for Best Performing Student, MSc Data Science
+  body: Coventry University
+  year: null
+  category: academic
+  source: cv
+- id: scholarship
+  title: International Scholarship
+  body: Coventry University
+  year: null
+  category: academic
+  source: cv

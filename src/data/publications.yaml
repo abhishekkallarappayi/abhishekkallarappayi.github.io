@@ -1,0 +1,106 @@
+# Publications. `status`: published | accepted | submitted | in-preparation
+# `type`: journal-article | conference-abstract | preprint | manuscript
+# Abstracts are NOT reproduced here. The 2026 article is CC BY 4.0, so the owner may paste the
+# official abstract into `abstract` (with the licence kept below) if he wishes.
+# `explanations` are summaries written for this site from the public record; set
+# `explanationsApproved: true` only after the owner has read and approved them.
+- id: kallarappayi-2026-crst
+  type: journal-article
+  status: published
+  title: "Machine- and Deep-Learning Models for Wind Turbine Icing Prediction Across Multiple Horizons: The Influence of Ice Sensors and Weather Forecasts"
+  authors: [Abhishek Kallarappayi, Jonathan Nixon, André Bégin-Drolet, Charles Godreau]
+  ownerRole: First author
+  year: 2026
+  date: 2026-07-01
+  onlineDate: 2026-04-11
+  venue: Cold Regions Science and Technology
+  volume: "248"
+  articleNumber: "104940"
+  pages: 16
+  doi: 10.1016/j.coldregions.2026.104940
+  openAccess: true
+  licence: CC BY 4.0
+  links:
+    - label: Article (DOI)
+      url: https://doi.org/10.1016/j.coldregions.2026.104940
+    - label: Coventry University record
+      url: https://pureportal.coventry.ac.uk/en/publications/machine-and-deep-learning-models-for-wind-turbine-icing-predictio/
+    - label: Kent Academic Repository
+      url: https://kar.kent.ac.uk/115547/
+  themes: [intelligent-forecasting, multi-source-data]
+  keywords: [wind turbine icing, machine learning, deep learning, time-series forecasting, ice sensors, liquid water content, numerical weather prediction, random forest, XGBoost, LightGBM, CNN-LSTM, GRU]
+  funding: Royal Society International Exchange project "Intelligent Wind Turbines for Cold Climates" (IES\R2\222063), as acknowledged in the article.
+  summary: >-
+    Benchmarks three ensemble models (Random Forest, XGBoost, LightGBM) and two deep-learning models
+    (CNN-LSTM, GRU) for predicting wind turbine icing 1, 6 and 24 hours ahead, using one winter of
+    high-resolution SCADA, on-site meteorological, icing-sensor and weather-forecast data from a single
+    cold-climate turbine. Four input configurations isolate what icing-sensor measurements and liquid
+    water content forecasts add at each horizon.
+  findings:
+    - horizon: 1 h
+      baseline: 0.78
+      improved: 0.85
+      change: Icing indicators and liquid water content added
+    - horizon: 6 h
+      baseline: 0.70
+      improved: 0.83
+      change: Forecast-based inputs added
+    - horizon: 24 h
+      baseline: 0.46
+      improved: 0.75
+      change: Forecast-based inputs added
+  findingsMetric: Mean F1-score across models
+  conclusions:
+    - Physically meaningful inputs, rather than network depth, dominated predictive performance.
+    - With rich inputs, lightweight ensemble models matched the deep networks, which the article suggests could allow efficient edge deployment at turbine level.
+    - The results open options for earlier intervention by icing protection systems at short horizons.
+  limitations:
+    - One turbine at one cold-climate site.
+    - One winter season (December 2023 to April 2024).
+    - No operational deployment is reported.
+  explanationsApproved: false
+  explanations:
+    general: >-
+      In cold places, ice builds up on wind turbine blades and the turbines produce less electricity. If
+      operators know ice is coming, they can switch on blade heating earlier or plan around the loss. This
+      study tested five computer models that try to predict icing one, six and twenty-four hours ahead. The
+      biggest improvement did not come from using a more complicated model. It came from giving the models
+      better information: readings from a dedicated ice sensor and weather forecasts of how much liquid water
+      is in the air.
+    technical: >-
+      The study treats icing prediction as a classification task at 1, 6 and 24 h horizons, evaluated
+      with F1-score under chronological validation. Five models were compared: Random Forest, XGBoost and
+      LightGBM ensembles, and CNN-LSTM and GRU sequence models. Four input configurations add, in turn, icing
+      indicators and forecast variables including liquid water content to a SCADA and meteorological
+      baseline. Mean F1 rose from 0.78 to 0.85 at 1 h, from 0.70 to 0.83 at 6 h and from 0.46 to 0.75 at
+      24 h. With rich inputs the ensembles matched the deep networks.
+    expert: >-
+      The contribution is an input-ablation benchmark rather than a new architecture: it quantifies how
+      much newly available icing-sensor measurements and liquid water content forecasts extend the useful
+      prediction horizon, and shows that the gains are carried by the inputs rather than by model capacity.
+      The evidence base is one turbine over one winter, so transfer across turbines, sites and seasons is
+      untested. The practical reading is that lightweight, fast ensembles are a credible default for
+      turbine-level deployment, provided forecast and sensor inputs of adequate quality are available.
+  source: article2026
+
+- id: nixon-2026-winterwind
+  type: conference-abstract
+  status: published
+  title: "Machine Learning or Deep Learning? The Role of Ice Sensors and Weather Forecasts in Wind Turbine Icing Prediction"
+  authors: [Jonathan Nixon, Abhishek Kallarappayi, André Bégin-Drolet, Charles Godreau]
+  ownerRole: Co-author (presented by Dr Jonathan Nixon)
+  year: 2026
+  date: 2026-02-02
+  venue: Winterwind 2026, Sundsvall, Sweden
+  links:
+    - label: Coventry University record
+      url: https://pureportal.coventry.ac.uk/en/publications/machine-learning-ordeep-learning-the-role-of-ice-sensors-and-weat/
+  themes: [intelligent-forecasting]
+  keywords: [wind turbine icing, random forest, CNN-LSTM, ice sensors, weather forecasts, real-time prediction]
+  summary: >-
+    One-page abstract comparing machine-learning and deep-learning models for icing prediction at 1, 6
+    and 24 hours, using 1-second turbine data and three input classes: SCADA with historical weather, the
+    same plus icing-sensor data, and the same plus forecast weather including liquid water content.
+    Random Forest was the best machine-learning model, comparable to CNN-LSTM with forecast inputs and
+    significantly faster, which the abstract presents as suited to real-time use.
+  source: pure-winterwind

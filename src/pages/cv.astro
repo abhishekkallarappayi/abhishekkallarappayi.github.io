@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url, range, apa } from '../lib/site';
+const d = await data();
+const P = d.profile;
+const byCat = (c: string) => d.experience.filter((e) => e.data.category === c).sort((a, b) => String(b.data.start).localeCompare(String(a.data.start)));
+const groups = [...new Set(d.skills.map((s) => s.data.group))];
+---
+<Base title="CV" description={`Curriculum vitae of ${P.name}: ${P.role}, ${P.affiliation}.`}>
+  <div class="wrap cv">
+    <header class="cv-head">
+      <div>
+        <h1>{P.name}</h1>
+        <p class="cv-role">{P.role} · {P.affiliation} · Associate Fellow of the Higher Education Academy</p>
+        <p class="small muted mt-2">{P.email} · {P.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.url}>{l.label}</a></>)}</p>
+      </div>
+      <div class="no-print cv-actions">
+        <button type="button" class="btn" id="print-cv">Print or save as PDF</button>
+        <form role="search" onsubmit="return false"><label class="visually-hidden" for="cv-q">Highlight entries mentioning</label><input id="cv-q" class="input" type="search" placeholder="Highlight a skill, e.g. Python" /></form>
+      </div>
+    </header>
+
+    <section id="profile" aria-labelledby="h-prof"><h2 id="h-prof">Profile</h2><div class="prose"><p>{P.bio[0]}</p><p>{P.bio[1]}</p></div></section>
+
+    <section id="education" aria-labelledby="h-edu"><h2 id="h-edu">Education</h2>
+      <ol class="ruled" role="list">{d.education.map((e) => <li class="entry cv-item"><span class="when">{e.data.start} – {e.data.end ?? 'present'}</span><div><h3>{e.data.qualification}{e.data.result && `, ${e.data.result}`}</h3><p class="meta">{e.data.institution}{e.data.unit && `, ${e.data.unit}`}</p>{e.data.detail && <p class="mt-2">{e.data.detail}</p>}{e.data.supervisors && <p class="mt-2 small muted">Supervisory team: {e.data.supervisors}.</p>}</div></li>)}</ol>
+    </section>
+
+    <section aria-labelledby="h-res"><h2 id="h-res">Research experience</h2>
+      <ol class="ruled" role="list">{byCat('research').map((e) => <li class="entry cv-item" id={e.id}><span class="when">{range(e.data.start, e.data.end)}</span><div><h3>{e.data.title}</h3><p class="meta">{e.data.organisation}{e.data.unit && `, ${e.data.unit}`}</p><ul>{e.data.points.map((p) => <li>{p}</li>)}</ul></div></li>)}</ol>
+    </section>
+
+    <section aria-labelledby="h-pub"><h2 id="h-pub">Publications and conference contributions</h2>
+      <ol class="ruled" role="list">{d.publications.map((p) => <li class="entry cv-item"><span class="when">{p.data.year}</span><div><p>{apa(p)}</p><p class="small muted mt-2">{p.data.ownerRole}. <a href={url(`/publications/${p.id}/`)}>Details</a></p></div></li>)}</ol>
+    </section>
+
+    <section aria-labelledby="h-teach"><h2 id="h-teach">Teaching experience</h2>
+      <ol class="ruled" role="list">{byCat('teaching').map((e) => <li class="entry cv-item" id={e.id}><span class="when">{range(e.data.start, e.data.end)}</span><div><h3>{e.data.title}</h3><p class="meta">{e.data.organisation}{e.data.basis && ` · ${e.data.basis}`}</p><ul>{e.data.points.map((p) => <li>{p}</li>)}</ul></div></li>)}</ol>
+    </section>
+
+    <section id="skills" aria-labelledby="h-skills"><h2 id="h-skills">Technical skills</h2>
+      <dl class="facts cv-skills">{groups.map((g) => <><dt>{g}</dt><dd class="cv-item">{d.skills.filter((s) => s.data.group === g).map((s) => s.data.name).join(', ')}</dd></>)}</dl>
+    </section>
+
+    <section id="awards" aria-labelledby="h-aw"><h2 id="h-aw">Awards and recognition</h2>
+      <ul class="ruled" role="list">{d.awards.map((a) => <li class="entry cv-item"><span class="when">{a.data.year ?? ''}</span><div><h3 class="aw">{a.data.title}</h3><p class="meta">{a.data.body}</p></div></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-ev"><h2 id="h-ev">Conferences</h2>
+      <ul class="ruled" role="list">{d.events.map((e) => <li class="entry cv-item"><span class="when">{e.data.start.getUTCFullYear()}</span><div><h3 class="aw">{e.data.name}</h3><p class="meta">{e.data.role}</p></div></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-oth"><h2 id="h-oth">Other professional experience</h2>
+      <ol class="ruled" role="list">{[...byCat('industry'), ...byCat('enterprise')].map((e) => <li class="entry cv-item" id={e.id}><span class="when">{range(e.data.start, e.data.end)}</span><div><h3>{e.data.title}</h3><p class="meta">{e.data.organisation}</p><ul>{e.data.points.map((p) => <li>{p}</li>)}</ul></div></li>)}</ol>
+    </section>
+    <p class="small muted mt-6">Languages: English (professional, British Council C1), Malayalam, Tamil, Hindi. References available on request.</p>
+  </div>
+</Base>
+<style>
+  .cv { padding-top: var(--space-6); max-width: calc(980px + 2 * var(--gutter)); }
+  .cv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-5); flex-wrap: wrap; padding-bottom: var(--space-5); border-bottom: 2px solid var(--ink); }
+  .cv-head h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .cv-role { margin-top: var(--space-2); color: var(--ink-2); }
+  .cv-actions { display: grid; gap: var(--space-3); min-width: min(100%, 18rem); }
+  .cv section { margin-top: var(--space-7); }
+  .cv section > h2 { font-size: 1.35rem; margin-bottom: var(--space-3); }
+  .aw { font-family: var(--font-text); font-size: 1rem !important; font-weight: 600; }
+  .cv-skills { margin-top: var(--space-3); }
+  .cv-item.hit { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+  @media print {
+    .cv { padding-top: 0; }
+    .cv section { margin-top: 0.9rem; break-inside: auto; }
+    .cv section > h2 { font-size: 13pt; }
+    .entry { grid-template-columns: 7rem 1fr; }
+    .ruled > li { padding-block: 0.35rem; }
+    .entry ul { margin-top: 0.2rem; }
+  }
+</style>
+<script>
+  document.getElementById('print-cv')?.addEventListener('click', () => window.print());
+  const q = document.getElementById('cv-q') as HTMLInputElement;
+  q?.addEventListener('input', () => {
+    const t = q.value.trim().toLowerCase();
+    let first: HTMLElement | null = null;
+    document.querySelectorAll<HTMLElement>('.cv-item').forEach((el) => { const hit = t.length > 1 && el.textContent!.toLowerCase().includes(t); el.classList.toggle('hit', hit); if (hit && !first) first = el; });
+    (first as HTMLElement | null)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+</script>

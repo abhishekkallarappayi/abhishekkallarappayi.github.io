@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import F1Dumbbell from '../components/F1Dumbbell.astro';
+import CiteBlock from '../components/CiteBlock.astro';
+import { data } from '../lib/data';
+import { url, STATUS_LABEL } from '../lib/site';
+
+const d = await data();
+const P = d.profile;
+const featured = d.publications.find((p) => p.data.type === 'journal-article')!;
+const teaching = d.experience.filter((e) => e.data.category === 'teaching');
+const demonstrated = d.skills.filter((s) => s.data.level === 'demonstrated' && ['Programming', 'Machine learning', 'Deep learning', 'Forecasting', 'Data'].includes(s.data.group));
+const modes = [
+  ['academic', 'Academic collaboration'], ['recruit', 'Recruiting'], ['research', 'Exploring the research'],
+  ['technical', 'Technical curiosity'], ['general', 'Just browsing'],
+];
+---
+<Base title={P.name} description={`${P.name}: ${P.role} at ${P.affiliation}. ${P.headline}`}>
+  <section class="field hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-intro">
+        <p class="kicker">{P.role}, {P.affiliation}</p>
+        <h1 id="hero-title">{P.name}</h1>
+        <p class="hero-pos">{P.positioning}</p>
+        <p class="hero-lead">{P.headline}</p>
+      </div>
+      <div class="hero-more">
+        <p class="hero-body">{P.statement}</p>
+        <div class="btn-row mt-5">
+          <a class="btn" href={url('/research/')}>Research</a>
+          <a class="btn ghost" href={url('/cv/')}>CV</a>
+          <a class="btn ghost" href={url('/lab/assistant/')}>Ask the portfolio assistant</a>
+        </div>
+      </div>
+      <div class="hero-fig">
+        <F1Dumbbell findings={featured.data.findings!} onField caption={`Mean F1-score across five models. Source: Kallarappayi et al. (2026), ${featured.data.venue} ${featured.data.volume}.`} href={url(`/publications/${featured.id}/`)} />
+      </div>
+    </div>
+  </section>
+
+  <div class="mode-bar">
+    <div class="wrap mode-inner">
+      <p id="mode-label"><strong>What brings you here?</strong> <span class="muted small">This reorders the page. Nothing is hidden, and your choice stays in this browser.</span></p>
+      <div class="chips" role="group" aria-labelledby="mode-label">
+        {modes.map(([id, label]) => <button type="button" class="chip" data-set-mode={id} aria-pressed={id === 'general' ? 'true' : 'false'}>{label}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <div class="sections">
+    <section class="band" data-section="now" aria-labelledby="now-h">
+      <div class="wrap split">
+        <h2 id="now-h">Now</h2>
+        <dl class="facts">
+          <dt>Doctoral research</dt><dd>Final year at Coventry University. Thesis submission expected December 2026.</dd>
+          <dt>Latest publication</dt><dd><a href={url(`/publications/${featured.id}/`)}>First-author article</a> in {featured.data.venue}, {featured.data.year}.</dd>
+          <dt>Next</dt><dd>{P.availability.replace('Thesis submission expected December 2026. ', '')}</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" data-section="publication" aria-labelledby="pub-h">
+      <div class="wrap split">
+        <div>
+          <h2 id="pub-h">Featured publication</h2>
+          <p class="mt-3"><span class="status published">{STATUS_LABEL[featured.data.status]}</span></p>
+        </div>
+        <article>
+          <h3 class="pub-title"><a href={url(`/publications/${featured.id}/`)}>{featured.data.title}</a></h3>
+          <p class="meta mt-2 muted">{featured.data.authors.join(', ')}. <em>{featured.data.venue}</em> {featured.data.volume}, {featured.data.articleNumber} ({featured.data.year}). {featured.data.openAccess && 'Open access.'}</p>
+          <p class="mt-4 prose">{featured.data.summary}</p>
+          <ul class="mt-4 conclusions">{featured.data.conclusions!.map((c) => <li>{c}</li>)}</ul>
+          <CiteBlock pub={featured} compact />
+        </article>
+      </div>
+    </section>
+
+    <section class="band" data-section="themes" aria-labelledby="themes-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="themes-h">Research themes</h2><p>Organised by question rather than thesis chapter. Ongoing work is described in words; unpublished results are not shown.</p></div>
+        <ol class="themes" role="list">
+          {d.research.map((r, i) => (
+            <li>
+              <span class="t-num num">{i + 1}</span>
+              <h3><a href={url(`/research/${r.id}/`)}>{r.data.title}</a></h3>
+              <p class="muted">{r.data.short}</p>
+              <p class="mt-3"><span class:list={['status', r.data.status]}>{STATUS_LABEL[r.data.status]}</span></p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" data-section="experience" aria-labelledby="exp-h">
+      <div class="wrap split">
+        <div>
+          <h2 id="exp-h">Experience and skills</h2>
+          <p class="muted mt-3 small">Skills shown here are backed by a publication, project or role. <a href={url('/lab/matcher/')}>Compare them with a job description</a>.</p>
+        </div>
+        <div>
+          <ul class="ruled">
+            {d.experience.filter((e) => ['research', 'teaching', 'industry'].includes(e.data.category)).slice(0, 4).map((e) => (
+              <li class="entry">
+                <span class="when">{String(e.data.start).slice(0, 4)}–{e.data.end ? String(e.data.end).slice(0, 4) : 'now'}</span>
+                <div><h3><a href={url(`/cv/#${e.id}`)}>{e.data.title}</a></h3><p class="meta">{e.data.organisation}</p></div>
+              </li>
+            ))}
+          </ul>
+          <ul class="tags mt-5" aria-label="Demonstrated skills">{demonstrated.map((s) => <li class="tag">{s.data.name}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" data-section="teaching" aria-labelledby="teach-h">
+      <div class="wrap split">
+        <h2 id="teach-h">Teaching</h2>
+        <div class="prose">
+          <p>From March 2023 to September 2026 I supported Data Science teaching and assessment at Coventry University: laboratory sessions and tutorials in Python, R, statistics and machine learning, and marking of undergraduate and postgraduate work. I am an Associate Fellow of the Higher Education Academy.</p>
+          <p><a href={url('/teaching/')}>Teaching experience</a> · {teaching.length} roles</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" data-section="lab" aria-labelledby="lab-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="lab-h">AI Lab</h2><p>Working tools that run in your browser. Each says plainly whether it retrieves, computes or simulates.</p></div>
+        <ul class="lab-list" role="list">
+          <li><a href={url('/lab/assistant/')}><strong>Portfolio assistant</strong><span>Questions answered by quoting verified content, with sources.</span></a></li>
+          <li><a href={url('/lab/graph/')}><strong>Research graph</strong><span>Questions, methods, data and findings, and how they connect.</span></a></li>
+          <li><a href={url('/lab/forecasting/')}><strong>Forecasting playground</strong><span>Horizon, noise and seasonality against error and interval coverage.</span></a></li>
+          <li><a href={url('/lab/matcher/')}><strong>Skills-to-job matcher</strong><span>Paste a job description; see evidence and gaps. Processed locally.</span></a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: 'intro fig' 'more fig'; gap: 0 clamp(2rem, 5vw, 5rem); align-items: center; }
+  .hero-intro { grid-area: intro; align-self: end; } .hero-more { grid-area: more; align-self: start; } .hero-fig { grid-area: fig; }
+  .hero h1 { margin-top: var(--space-3); }
+  .hero-pos { margin-top: var(--space-3); color: var(--rime); font-weight: 550; }
+  .hero-lead { font-family: var(--font-display); font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem); line-height: 1.3; margin-top: var(--space-5); max-width: 30ch; }
+  .hero-body { margin-top: var(--space-4); color: var(--field-ink-2); max-width: 58ch; }
+  .hero-fig { background: var(--field-2); padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--radius); }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'fig' 'more'; gap: var(--space-6); } .hero-body { margin-top: 0; } }
+
+  .mode-bar { border-bottom: 1px solid var(--rule); background: var(--surface); }
+  .mode-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding-block: var(--space-4); }
+
+  .sections { display: flex; flex-direction: column; }
+  .sections > .band { border-top: 1px solid var(--rule); }
+  .sections > .band:first-child { border-top: 0; }
+  [data-section='now'] { order: 1; } [data-section='publication'] { order: 2; } [data-section='themes'] { order: 3; }
+  [data-section='lab'] { order: 4; } [data-section='experience'] { order: 5; } [data-section='teaching'] { order: 6; }
+  :root[data-mode='academic'] [data-section='publication'] { order: 1; } :root[data-mode='academic'] [data-section='themes'] { order: 2; } :root[data-mode='academic'] [data-section='teaching'] { order: 3; } :root[data-mode='academic'] [data-section='now'] { order: 4; } :root[data-mode='academic'] [data-section='experience'] { order: 5; } :root[data-mode='academic'] [data-section='lab'] { order: 6; }
+  :root[data-mode='recruit'] [data-section='experience'] { order: 1; } :root[data-mode='recruit'] [data-section='now'] { order: 2; } :root[data-mode='recruit'] [data-section='publication'] { order: 3; } :root[data-mode='recruit'] [data-section='lab'] { order: 4; } :root[data-mode='recruit'] [data-section='themes'] { order: 5; } :root[data-mode='recruit'] [data-section='teaching'] { order: 6; }
+  :root[data-mode='research'] [data-section='themes'] { order: 1; } :root[data-mode='research'] [data-section='publication'] { order: 2; } :root[data-mode='research'] [data-section='lab'] { order: 3; } :root[data-mode='research'] [data-section='now'] { order: 4; }
+  :root[data-mode='technical'] [data-section='lab'] { order: 1; } :root[data-mode='technical'] [data-section='themes'] { order: 2; } :root[data-mode='technical'] [data-section='publication'] { order: 3; } :root[data-mode='technical'] [data-section='experience'] { order: 4; }
+
+  .pub-title { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.55rem); }
+  .pub-title a { color: var(--ink); text-decoration: none; }
+  .pub-title a:hover { text-decoration: underline; }
+  .conclusions { padding-left: 1.1em; color: var(--ink-2); }
+  .conclusions li + li { margin-top: 0.35rem; }
+
+  .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+  .themes li { padding: var(--space-5) var(--space-5) var(--space-5) 0; border-right: 1px solid var(--rule); }
+  .themes li + li { padding-left: var(--space-5); }
+  .themes li:last-child { border-right: 0; }
+  .themes .t-num { font-family: var(--font-display); font-size: 2.2rem; color: var(--data); line-height: 1; }
+  .themes h3 { margin-top: var(--space-3); }
+  .themes h3 a { color: var(--ink); text-decoration: none; }
+  .themes h3 a:hover { text-decoration: underline; }
+  .themes p { margin-top: var(--space-2); }
+  @media (max-width: 900px) { .themes { grid-template-columns: minmax(0, 1fr); } .themes li, .themes li + li { padding: var(--space-5) 0; border-right: 0; border-bottom: 1px solid var(--rule); } }
+
+  .lab-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .lab-list a { display: block; height: 100%; padding: var(--space-5) var(--space-5) var(--space-5) 0; color: var(--ink); text-decoration: none; border-right: 1px solid var(--rule); }
+  .lab-list li + li a { padding-left: var(--space-5); }
+  .lab-list li:last-child a { border-right: 0; }
+  .lab-list strong { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; }
+  .lab-list span { display: block; margin-top: var(--space-2); color: var(--ink-2); font-size: 0.95rem; }
+  .lab-list a:hover strong { text-decoration: underline; }
+  @media (max-width: 900px) { .lab-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lab-list li a, .lab-list li + li a { padding: var(--space-5) var(--space-4) var(--space-5) 0; border-right: 0; border-bottom: 1px solid var(--rule); } }
+  @media (max-width: 560px) { .lab-list { grid-template-columns: minmax(0, 1fr); } }
+</style>

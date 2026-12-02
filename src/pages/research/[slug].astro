@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import F1Dumbbell from '../../components/F1Dumbbell.astro';
+import { data } from '../../lib/data';
+import { url, STATUS_LABEL, PUB_TYPE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.research.map((r) => ({ params: { slug: r.id } }));
+}
+const { slug } = Astro.params;
+const d = await data();
+const r = d.research.find((x) => x.id === slug)!;
+const x = r.data;
+const pubs = d.publications.filter((p) => x.publications.includes(p.id));
+const featured = pubs.find((p) => p.data.findings);
+const projects = d.projects.filter((p) => p.data.themes.includes(r.id));
+const others = d.research.filter((o) => o.id !== r.id);
+const sections = [['problem', 'Research problem'], ['motivation', 'Scientific motivation'], ['approach', 'Methodological approach'], ['findings', 'Principal findings'], ['contribution', 'Contribution to knowledge'], ['implications', 'Practical implications'], ['limitations', 'Limitations'], ['resources', 'Publications and resources']];
+---
+<Base title={x.title} description={`${x.title}: ${x.short}`}>
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/research/')}>Research</a> · Theme {x.order}</p>
+    <h1>{x.title}</h1>
+    <p>{x.short}</p>
+    <p class="mt-4"><span class:list={['status', x.status]}>{STATUS_LABEL[x.status]}</span> <span class="small muted">{x.statusNote}</span></p>
+  </header>
+
+  <div class="wrap layout">
+    <nav class="toc no-print" aria-label="On this page">
+      <ul role="list">{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+    </nav>
+    <article class="prose body">
+      <h2 id="problem">Research problem</h2>
+      <p>{x.problem}</p>
+      <h2 id="motivation">Scientific motivation</h2>
+      <p>{x.motivation}</p>
+      <h2 id="approach">Methodological approach</h2>
+      <ul>{x.approach.map((a) => <li>{a}</li>)}</ul>
+      <h2 id="findings">Principal findings</h2>
+      {x.findings.length > 0 ? <ul>{x.findings.map((f) => <li>{f}</li>)}</ul> : null}
+      {featured && x.findings.length > 0 && <div class="fig-wrap"><F1Dumbbell findings={featured.data.findings!} caption={`Mean F1-score across five models, ${featured.data.venue} (${featured.data.year}).`} href={url(`/publications/${featured.id}/`)} /></div>}
+      {x.findingsNote && <p class="note">{x.findingsNote}</p>}
+      <h2 id="contribution">Contribution to knowledge</h2>
+      <p>{x.contribution}</p>
+      <h2 id="implications">Practical implications</h2>
+      <p>{x.implications}</p>
+      <h2 id="limitations">Limitations</h2>
+      <ul>{x.limitations.map((l) => <li>{l}</li>)}</ul>
+      <h2 id="resources">Publications and resources</h2>
+      {pubs.length === 0 && projects.length === 0 && <p class="muted">No publications yet for this theme.</p>}
+      {pubs.length > 0 && <ul>{pubs.map((p) => <li><a href={url(`/publications/${p.id}/`)}>{p.data.title}</a> <span class="muted small">({PUB_TYPE[p.data.type]}, {p.data.year})</span></li>)}</ul>}
+      {projects.length > 0 && <ul>{projects.map((p) => <li>Case study: <a href={url(p.data.depth === 'case-study' ? `/projects/${p.id}/` : `/projects/#${p.id}`)}>{p.data.title}</a></li>)}</ul>}
+      <p class="mt-5"><a href={url(`/lab/assistant/?q=${encodeURIComponent('What methods does ' + x.title.toLowerCase() + ' use?')}`)}>Ask the assistant about this theme</a> · <a href={url('/lab/graph/')}>See it in the research graph</a></p>
+    </article>
+  </div>
+
+  <section class="band" aria-labelledby="other-h">
+    <div class="wrap">
+      <h2 id="other-h" class="small-h">Other themes</h2>
+      <ul class="others" role="list">{others.map((o) => <li><a href={url(`/research/${o.id}/`)}>{o.data.title}</a><span class="muted small">{o.data.short}</span></li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-6); }
+  .toc { position: sticky; top: 88px; align-self: start; font-size: 0.92rem; }
+  .toc li { border-left: 2px solid var(--rule); }
+  .toc a { display: block; padding: 0.3rem 0 0.3rem 0.8rem; color: var(--ink-2); text-decoration: none; }
+  .toc a:hover { color: var(--ink); border-left: 2px solid var(--accent); margin-left: -2px; }
+  .body h2 { font-size: 1.45rem; }
+  .body h2:first-child { margin-top: 0; }
+  .fig-wrap { margin-block: var(--space-6); max-width: 560px; }
+  .small-h { font-size: 1.2rem; }
+  .others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-4); }
+  .others li { display: grid; gap: 0.2rem; border-top: 2px solid var(--ink); padding-top: var(--space-3); }
+  .others a { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } .toc { position: static; } .toc ul { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; } .toc li { border: 0; } .toc a { padding: 0.25rem 0.5rem; background: var(--surface); border-radius: var(--radius); } .others { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,104 @@
+# Research themes. `status`: published | ongoing | mixed
+# Ongoing doctoral work is described qualitatively only: no unpublished results, numbers,
+# equations or framework names (owner's instruction, 2 December 2026).
+- id: intelligent-forecasting
+  order: 1
+  title: Intelligent forecasting systems
+  short: Predicting rare, costly operating conditions hours ahead, and the losses they cause.
+  status: mixed
+  statusNote: Icing prediction published in 2026; power-loss forecasting is ongoing doctoral work.
+  problem: >-
+    Ice that builds up on wind turbines in cold climates reduces energy production and can damage
+    turbines. Operators need warning hours ahead, not just detection after the fact, to act on it.
+  motivation: >-
+    Earlier machine-learning studies of turbine icing mostly relied on SCADA data alone and short
+    horizons, which offered little value for operational decisions. New icing-sensor measurements and
+    forecasts of liquid water content raised the question of how far ahead icing can now be predicted.
+  approach:
+    - Framed icing prediction at 1, 6 and 24 hour horizons and evaluated it with F1-score under strictly chronological validation.
+    - Benchmarked three ensemble models (Random Forest, XGBoost, LightGBM) against two sequence models (CNN-LSTM, GRU).
+    - Built four input configurations of increasing richness to isolate what icing indicators and forecast variables add at each horizon.
+    - "Ongoing: developing icing-aware models of power loss and comparing them with the operational approach already in use at the site, at the same three horizons."
+  findings:
+    - Mean F1 rose from 0.78 to 0.85 at 1 hour with icing indicators and liquid water content.
+    - Forecast-based inputs raised mean F1 from 0.70 to 0.83 at 6 hours and from 0.46 to 0.75 at 24 hours.
+    - With rich inputs, lightweight ensembles matched the deep networks.
+  findingsNote: Published results only. Power-loss forecasting results will appear here after examination or publication.
+  contribution: >-
+    Quantifies how much icing sensors and liquid water content forecasts extend the useful horizon of
+    icing prediction, and shows that the gain comes from the inputs rather than from model depth.
+  implications: >-
+    Lightweight, fast ensembles are a credible choice for turbine-level deployment, and longer horizons
+    open options for earlier intervention by icing protection systems.
+  limitations:
+    - Evidence from one turbine at one site over one winter.
+    - Transfer between turbines and sites has not yet been tested.
+  publications: [kallarappayi-2026-crst, nixon-2026-winterwind]
+  methods: [random-forest, xgboost, lightgbm, cnn-lstm, gru, chronological-validation, multi-horizon]
+  source: article2026
+
+- id: physics-aware-modelling
+  order: 2
+  title: Physics-aware and interpretable modelling
+  short: Combining atmospheric icing physics with data-driven analysis, so models can be understood and checked.
+  status: ongoing
+  statusNote: Ongoing doctoral work. Not yet published.
+  problem: >-
+    Purely data-driven icing models are hard to interpret and may not transfer between icing events,
+    seasons or turbines. Knowing how severe icing is, and how a turbine actually responds to it, needs
+    more than a black-box prediction.
+  motivation: >-
+    Icing depends on well-understood atmospheric processes, but field data are noisy and instruments can
+    themselves ice. Building physical knowledge into the analysis is a route to models that are easier to
+    trust and to test.
+  approach:
+    - Combines atmospheric icing physics with data-driven analysis to assess icing severity and the turbine's operational response.
+    - Separates the atmospheric conditions that build ice from how the turbine responds to it, without needing a per-turbine power-curve calibration.
+    - Applies sparse identification of nonlinear dynamics (SINDy) to high-resolution icing events from two turbines across two winters, aiming at a compact, interpretable model of ice accretion.
+    - Tests identified models through leave-one-event-out, blind-season and cross-year validation.
+  findings: []
+  findingsNote: Findings will be shared here after examination or publication.
+  contribution: >-
+    Aims to give operators and researchers interpretable descriptions of icing and its consequences that
+    can be checked against physics, not only fitted to data.
+  implications: >-
+    Interpretable, physically grounded models are easier to audit, and are a natural basis for testing
+    transfer between turbines and sites.
+  limitations:
+    - Work in progress; claims will be limited to what the thesis and later publications support.
+  publications: []
+  methods: [sindy, physics-guided, validation-ladder]
+  source: thesis-description
+
+- id: multi-source-data
+  order: 3
+  title: Data for complex engineering systems
+  short: Turning SCADA, meteorological, sensor and forecast data into a sound basis for modelling.
+  status: published
+  statusNote: Underpins the 2026 article and the ongoing doctoral work.
+  problem: >-
+    Operational data from engineering systems rarely arrive clean. Turbine SCADA, on-site meteorological
+    measurements, icing sensors and numerical weather prediction differ in resolution, coverage and
+    reliability, and the events of interest are rare.
+  motivation: >-
+    Model results are only as credible as the data pipeline and evaluation behind them. In icing work the
+    instruments themselves can be affected by ice, so measurement problems and real signals can look alike.
+  approach:
+    - Integrated and pre-processed turbine SCADA, on-site meteorological, icing-sensor and numerical weather prediction data, including 1-second turbine data.
+    - Engineered time-series features and aligned sources with different resolutions.
+    - Accounted for rare events and for instruments that can themselves be affected by ice.
+    - Used strictly chronological validation so that reported performance reflects what an operator would experience.
+  findings:
+    - Produced the modelling dataset behind the published multi-horizon benchmark.
+  findingsNote: Dataset sizes and partner data are not published on this site.
+  contribution: >-
+    A careful, leakage-free data and evaluation pipeline for rare-event prediction from heterogeneous
+    operational and forecast data.
+  implications: >-
+    The same discipline applies to predictive maintenance, energy forecasting and other sensor-rich
+    engineering systems.
+  limitations:
+    - Partner data cannot be shared, so the pipeline is described rather than released.
+  publications: [kallarappayi-2026-crst]
+  methods: [feature-engineering, chronological-validation, data-integration]
+  source: cv

@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import F1Dumbbell from '../../components/F1Dumbbell.astro';
+import CiteBlock from '../../components/CiteBlock.astro';
+import { data } from '../../lib/data';
+import { url, PUB_TYPE, STATUS_LABEL, ymLabel } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const d = await data();
+  return d.publications.map((p) => ({ params: { slug: p.id } }));
+}
+const { slug } = Astro.params;
+const d = await data();
+const p = d.publications.find((x) => x.id === slug)!;
+const x = p.data;
+const themes = d.research.filter((r) => x.themes.includes(r.id));
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: x.title, name: x.title,
+  author: x.authors.map((a) => ({ '@type': 'Person', name: a })), datePublished: (x.onlineDate ?? x.date).toISOString().slice(0, 10),
+  isPartOf: { '@type': x.type === 'journal-article' ? 'Periodical' : 'Event', name: x.venue }, keywords: x.keywords.join(', '),
+  ...(x.doi ? { sameAs: `https://doi.org/${x.doi}`, identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: x.doi } } : {}),
+  ...(x.licence ? { license: 'https://creativecommons.org/licenses/by/4.0/' } : {}),
+};
+const levels = x.explanations ? [['general', 'General audience', x.explanations.general], ['technical', 'Technical', x.explanations.technical], ['expert', 'Expert', x.explanations.expert]] : [];
+---
+<Base title={x.title} description={x.summary.slice(0, 155)} jsonLd={ld} ogType="article">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/publications/')}>Publications</a> · {PUB_TYPE[x.type]}</p>
+    <h1 class="pub-h1">{x.title}</h1>
+    <p class="authors">{x.authors.map((a, i) => <>{i > 0 && ', '}{a === d.profile.name ? <strong>{a}</strong> : a}</>)}</p>
+    <p class="mt-2"><em>{x.venue}</em>{x.volume && `, volume ${x.volume}`}{x.articleNumber && `, article ${x.articleNumber}`}{x.pages && `, ${x.pages} pages`}. {x.onlineDate ? `Online ${ymLabel(x.onlineDate)}; issue ${ymLabel(x.date).replace(/^\d+ /, '')}.` : ymLabel(x.date) + '.'}</p>
+    <p class="mt-4 row">
+      <span class:list={['status', x.status]}>{STATUS_LABEL[x.status]}</span>
+      <span class="small">{x.ownerRole}</span>
+      {x.openAccess && <span class="tag">Open access{x.licence && `, ${x.licence}`}</span>}
+    </p>
+    <p class="btn-row mt-5">{x.links.map((l, i) => <a class:list={['btn', { ghost: i > 0 }]} href={l.url}>{l.label}</a>)}</p>
+  </header>
+
+  <div class="wrap layout">
+    <article class="prose body">
+      <h2 id="summary">Summary</h2>
+      <p>{x.summary}</p>
+      {x.abstract && <><h2 id="abstract">Abstract</h2><p>{x.abstract}</p>{x.licence && <p class="small muted">Abstract reproduced under {x.licence}.</p>}</>}
+      {!x.abstract && x.openAccess && <p class="small muted">The full abstract and text are freely available from the publisher via the DOI link above.</p>}
+
+      {x.findings && (<>
+        <h2 id="findings">Findings</h2>
+        <div class="fig-wrap"><F1Dumbbell findings={x.findings} caption={`${x.findingsMetric}.`} href={`https://doi.org/${x.doi}`} /></div>
+        <table class="mt-5"><caption class="visually-hidden">{x.findingsMetric} by horizon</caption><thead><tr><th scope="col">Horizon</th><th scope="col">Baseline</th><th scope="col">Improved</th><th scope="col">What changed</th></tr></thead>
+          <tbody>{x.findings.map((f) => <tr><td>{f.horizon}</td><td class="num">{f.baseline.toFixed(2)}</td><td class="num">{f.improved.toFixed(2)}</td><td>{f.change}</td></tr>)}</tbody></table>
+      </>)}
+      {x.conclusions && <><h2 id="conclusions">Conclusions</h2><ul>{x.conclusions.map((c) => <li>{c}</li>)}</ul></>}
+      {x.limitations && <><h2 id="limitations">Limitations</h2><ul>{x.limitations.map((c) => <li>{c}</li>)}</ul></>}
+
+      {levels.length > 0 && (
+        <section class="explain" aria-labelledby="explain-h">
+          <h2 id="explain-h">Explained at three levels</h2>
+          <p class="note ai mt-3"><strong>{x.explanationsApproved ? 'Author-approved summaries.' : 'Written for this site from the published record; not yet approved by the author.'}</strong> They contain no information beyond the article's public record.</p>
+          <div role="tablist" aria-label="Explanation level" class="lvl-tabs mt-4">
+            {levels.map(([id, label], i) => <button type="button" role="tab" id={`lvl-${id}-tab`} aria-controls={`lvl-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>)}
+          </div>
+          {levels.map(([id, , text], i) => <div role="tabpanel" id={`lvl-${id}`} aria-labelledby={`lvl-${id}-tab`} hidden={i !== 0} class="lvl-panel"><p>{text}</p></div>)}
+          <p class="mt-4"><a href={url(`/lab/assistant/?q=${encodeURIComponent('What did the ' + x.year + ' ' + (x.type === 'journal-article' ? 'journal article' : 'conference abstract') + ' find?')}`)}>Ask the assistant about this publication</a></p>
+        </section>
+      )}
+      {x.funding && <><h2 id="funding">Funding</h2><p>{x.funding}</p></>}
+      <CiteBlock pub={p} />
+    </article>
+    <aside class="side">
+      <h2 class="side-h">Themes</h2>
+      <ul role="list">{themes.map((t) => <li><a href={url(`/research/${t.id}/`)}>{t.data.title}</a></li>)}</ul>
+      <h2 class="side-h mt-5">Keywords</h2>
+      <ul class="tags">{x.keywords.map((k) => <li class="tag">{k}</li>)}</ul>
+    </aside>
+  </div>
+</Base>
+<style>
+  .pub-h1 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.7rem); max-width: 30ch; }
+  .authors { margin-top: var(--space-4); font-size: 1.05rem; color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); gap: var(--space-8); padding-top: var(--space-6); }
+  .body h2 { font-size: 1.45rem; }
+  .body h2:first-child { margin-top: 0; }
+  .fig-wrap { max-width: 560px; margin-top: var(--space-4); }
+  .side { font-size: 0.95rem; }
+  .side-h { font-family: var(--font-text); font-size: 0.92rem; font-weight: 650; margin-bottom: var(--space-2); }
+  .side ul[role='list'] li { padding: 0.3rem 0; border-bottom: 1px solid var(--rule); }
+  .lvl-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--rule); }
+  .lvl-tabs button { border: 0; background: none; padding: 0.55rem 0.9rem; min-height: 44px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .lvl-tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .lvl-panel { padding-top: var(--space-4); }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); } }
+</style>
+<script>
+  import { initCopyAndTabs } from '../../scripts/ui';
+  initCopyAndTabs();
+</script>

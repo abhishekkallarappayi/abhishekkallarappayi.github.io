@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { data, hrefFor, titleFor } from '../lib/data';
+import { url } from '../lib/site';
+
+const d = await data();
+const P = d.profile;
+const groups = [...new Set(d.skills.map((s) => s.data.group))];
+const levelLabel: Record<string, string> = { demonstrated: 'Demonstrated', coursework: 'MSc coursework', listed: 'Listed on CV' };
+const evidence = Object.fromEntries(await Promise.all(d.skills.flatMap((s) => s.data.evidence).filter((v, i, a) => a.indexOf(v) === i).map(async (id) => [id, { href: await hrefFor(id), title: await titleFor(id) }])));
+---
+<Base title="About" description={`About ${P.name}: background, research journey, working principles and skills.`}>
+  <header class="page-head wrap">
+    <p class="kicker">About</p>
+    <h1>Machine learning on real operational data</h1>
+    <p>{P.statement}</p>
+  </header>
+
+  <section class="band" aria-labelledby="bio-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="bio-h">Biography</h2>
+        {P.photo && <img class="portrait mt-5" src={url(P.photo)} alt={`Portrait of ${P.name}`} width="480" height="600" loading="lazy" />}
+      </div>
+      <div class="prose">{P.bio.map((b) => <p>{b}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="journey-h">
+    <div class="wrap split">
+      <h2 id="journey-h">Research journey</h2>
+      <ol class="ruled" role="list">
+        {P.journey.map((j) => <li class="entry"><span class="when">{j.period}</span><p>{j.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="principles" aria-labelledby="pr-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="pr-h">How I work</h2>
+        <p class="muted small mt-3">Each principle is drawn from the published work or the methods described in my CV.</p>
+      </div>
+      <ol class="principles" role="list">
+        {P.principles.map((p, i) => <li><span class="num">{i + 1}</span><h3>{p.title}</h3><p class="muted">{p.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="engagement" aria-labelledby="eng-h">
+    <div class="wrap split">
+      <h2 id="eng-h">Collaboration and engagement</h2>
+      <div class="prose">
+        <p>My doctoral work has involved research partners in the UK and Canada: Dr Jonathan Nixon (now at the University of Kent), André Bégin-Drolet (Université Laval and Icetek), Patrice Roberge (Icetek) and Charles Godreau (Nergica). This collaboration contributed to a peer-reviewed article and an international conference contribution.</p>
+        <p>I visited Vestas on the Isle of Wight and attended Winterwind 2026 in Sweden, which gave me direct exposure to how operators, manufacturers and sensor developers frame cold-climate wind problems.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="skills-h">Technical expertise</h2>
+        <p>Each skill carries an evidence level. <strong>Demonstrated</strong> means work with a verifiable output; <strong>MSc coursework</strong> means assessed coursework; <strong>Listed on CV</strong> means no public example yet.</p>
+      </div>
+      <div class="skill-groups">
+        {groups.map((g) => (
+          <section aria-label={g}>
+            <h3>{g}</h3>
+            <ul class="skill-list" role="list">
+              {d.skills.filter((s) => s.data.group === g).map((s) => (
+                <li>
+                  <span class="s-name">{s.data.name}</span>
+                  <span class:list={['s-level', s.data.level]}>{levelLabel[s.data.level]}</span>
+                  {s.data.evidence.length > 0 && <span class="s-ev small">{s.data.evidence.slice(0, 2).map((e, i) => <>{i > 0 && ', '}<a href={evidence[e].href}>{evidence[e].title.length > 48 ? evidence[e].title.slice(0, 46) + '…' : evidence[e].title}</a></>)}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p class="muted small mt-6">Languages: English (professional, British Council C1), Malayalam, Tamil and Hindi.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .portrait { width: 100%; max-width: 280px; height: auto; border-radius: var(--radius); }
+  .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); list-style: none; padding: 0; }
+  .principles .num { font-family: var(--font-display); font-size: 1.8rem; color: var(--data); line-height: 1; }
+  .principles h3 { margin-top: var(--space-2); }
+  .principles p { margin-top: var(--space-2); }
+  @media (max-width: 760px) { .principles { grid-template-columns: minmax(0, 1fr); } }
+  .skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-6) var(--space-7); }
+  .skill-groups h3 { font-family: var(--font-text); font-size: 1rem; font-weight: 650; padding-bottom: var(--space-2); border-bottom: 2px solid var(--ink); }
+  .skill-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+  .s-name { font-weight: 500; }
+  .s-level { font-size: 0.8rem; color: var(--ink-3); white-space: nowrap; align-self: center; }
+  .s-level.demonstrated { color: var(--ok); font-weight: 600; }
+  .s-ev { grid-column: 1 / -1; color: var(--ink-3); }
+</style>

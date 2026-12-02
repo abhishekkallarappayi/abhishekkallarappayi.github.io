@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+import { STARTERS } from '../../scripts/assistant-core.js';
+---
+<Base title="Portfolio assistant" description="Ask questions about Abhishek Kallarappayi's research, publications, skills and experience. Answers quote verified public content with sources.">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Retrieval</p>
+    <h1>Portfolio assistant</h1>
+    <p>Answers are assembled from this site's verified public content: each sentence is quoted from a numbered source you can open. If the site does not say something, the assistant says so instead of guessing. It does not speak for Abhishek.</p>
+  </header>
+  <div class="wrap asst">
+    <section class="chat" aria-label="Conversation">
+      <ol id="log" class="log" aria-live="polite" aria-relevant="additions" role="list"></ol>
+      <form id="ask" class="ask" autocomplete="off">
+        <label class="visually-hidden" for="q">Your question</label>
+        <input id="q" class="input" name="q" maxlength="500" placeholder="Ask about research, publications, skills, teaching…" />
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      <div class="chips mt-4" id="starters" role="group" aria-label="Suggested questions">
+        {STARTERS.map((s) => <button type="button" class="chip" data-q={s}>{s}</button>)}
+      </div>
+    </section>
+    <aside class="panel" aria-label="Assistant settings">
+      <h2 class="ph">How answers are made</h2>
+      <p class="small mt-2" id="mode-line"><strong>Lexical retrieval</strong> (BM25) over <span id="nchunks">the</span> public evidence chunks. Extractive: no text is generated.</p>
+      <h2 class="ph mt-5">Semantic search <span class="small muted">(optional)</span></h2>
+      <p class="small mt-2">Matches meaning as well as words, using a small sentence-embedding model run in your browser with Transformers.js. It downloads the model (tens of megabytes; the exact size shows while downloading) from the Hugging Face hub, and nothing you type is sent anywhere.</p>
+      <p class="small mt-2" id="sem-status" role="status">Off.</p>
+      <progress id="sem-prog" max="100" value="0" hidden></progress>
+      <div class="btn-row mt-3">
+        <button type="button" class="btn ghost" id="sem-on">Download and enable</button>
+        <button type="button" class="btn ghost" id="sem-off" hidden>Turn off and delete model</button>
+      </div>
+      <h2 class="ph mt-5">Your data</h2>
+      <p class="small mt-2">The conversation exists only in this tab. Questions are not stored or sent.</p>
+      <button type="button" class="btn ghost mt-3" id="clear">Clear conversation</button>
+      <p class="small mt-5"><a href={url('/lab/transparency/')}>Evaluation results and retrieval inspector</a></p>
+    </aside>
+  </div>
+</Base>
+<style>
+  .asst { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: var(--space-7); padding-top: var(--space-6); }
+  .log { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
+  .log:empty::before { content: 'Ask a question, or pick one below.'; color: var(--ink-3); }
+  .ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); margin-top: var(--space-5); position: sticky; bottom: 0; background: var(--bg); padding-block: var(--space-3); }
+  .panel { border-top: 2px solid var(--ink); padding-top: var(--space-4); align-self: start; position: sticky; top: 88px; }
+  .ph { font-family: var(--font-text); font-size: 0.95rem; font-weight: 650; }
+  progress { width: 100%; height: 6px; margin-top: var(--space-2); accent-color: var(--data); }
+  @media (max-width: 900px) { .asst { grid-template-columns: minmax(0, 1fr); } .panel { position: static; } }
+  :global(.q-msg) { justify-self: end; max-width: 80%; background: var(--surface-2); padding: 0.6rem 0.9rem; border-radius: 6px 6px 0 6px; }
+  :global(.a-msg) { border-left: 3px solid var(--data); padding-left: var(--space-4); }
+  :global(.a-msg.refused), :global(.a-msg.declined), :global(.a-msg.abstained) { border-left-color: var(--warn); }
+  :global(.a-badge) { font-size: 0.78rem; color: var(--ink-3); }
+  :global(.a-items) { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; gap: var(--space-3); }
+  :global(.a-items blockquote) { margin: 0.25rem 0 0; color: var(--ink); }
+  :global(.a-items .src) { font-size: 0.82rem; color: var(--ink-3); margin-top: 0.2rem; }
+  :global(.a-n) { display: inline-block; min-width: 1.5em; font-weight: 700; color: var(--data); }
+  :global(.a-msg details) { margin-top: var(--space-3); font-size: 0.85rem; }
+  :global(.a-msg table) { font-size: 0.8rem; }
+</style>
+<script>
+  import { loadKB, esc, safeHref } from '../../scripts/kb.js';
+  import { answer, MIN_SCORE } from '../../scripts/assistant-core.js';
+  import * as sem from '../../scripts/semantic.js';
+
+  const log = document.getElementById('log')!;
+  const form = document.getElementById('ask') as HTMLFormElement;
+  const input = document.getElementById('q') as HTMLInputElement;
+  const semStatus = document.getElementById('sem-status')!;
+  const semProg = document.getElementById('sem-prog') as HTMLProgressElement;
+  const semOn = document.getElementById('sem-on') as HTMLButtonElement;
+  const semOff = document.getElementById('sem-off') as HTMLButtonElement;
+  let prev = '';
+  let semantic = false;
+
+  const STATUS: Record<string, string> = { published: 'Published', ongoing: 'Ongoing work', mixed: 'Published and ongoing', completed: 'Completed' };
+
+  function render(r: any) {
+    const li = document.createElement('li');
+    li.className = `a-msg ${r.type}`;
+    const badge = r.type === 'answer' || r.type === 'partial'
+      ? (r.mode === 'hybrid' ? 'Retrieved · hybrid lexical and semantic ranking · quoted, not generated' : 'Retrieved · lexical ranking · quoted, not generated')
+      : r.type === 'abstained' ? 'No supporting evidence found · nothing generated' : 'Fixed response · nothing generated';
+    const items = (r.items || []).map((it: any) => `<li><span class="a-n">[${it.n}]</span> <a href="${esc(safeHref(it.href))}">${esc(it.title)}</a>${it.status && STATUS[it.status] ? ` <span class="status ${esc(it.status)}">${esc(STATUS[it.status])}</span>` : ''}<blockquote>${it.sentences.map((s: string) => esc(s)).join(' ')}</blockquote><p class="src">Source: ${esc(it.source)}</p></li>`).join('');
+    const rows = (r.retrieval || []).map((x: any, i: number) => `<tr><td class="num">${i + 1}</td><td>${esc(x.title)}</td><td>${esc(x.kind)}</td><td class="num">${x.score}</td><td>${esc((x.matched || []).join(', '))}</td></tr>`).join('');
+    li.innerHTML = `<p class="a-badge">${esc(badge)}${r.usedContext ? ' · used the previous question for context' : ''}</p>
+      <p class="mt-2">${esc(r.text)}</p>
+      ${items ? `<ol class="a-items" role="list">${items}</ol>` : ''}
+      ${r.caveat ? `<p class="note mt-3">${esc(r.caveat)}</p>` : ''}
+      ${r.followups?.length ? `<div class="chips mt-3" role="group" aria-label="Follow-up questions">${r.followups.map((f: string) => `<button type="button" class="chip" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}
+      ${rows ? `<details><summary>Retrieval details</summary><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Chunk</th><th>Kind</th><th>Score</th><th>Matched terms</th></tr></thead><tbody>${rows}</tbody></table></div></details>` : ''}`;
+    log.appendChild(li);
+  }
+
+  async function ask(q: string) {
+    q = q.trim(); if (!q) return;
+    const qm = document.createElement('li'); qm.className = 'q-msg'; qm.textContent = q; log.appendChild(qm);
+    try {
+      const kb = await loadKB();
+      let opts: any = {};
+      if (semantic && sem.isReady()) {
+        const scores: any = {};
+        opts = {
+          mode: 'hybrid',
+          rerank: () => scores.hits,
+          isWeak: (hits: any[]) => !hits.length || (Math.max(0, ...hits.map((h) => h.bm25 || 0)) < MIN_SCORE && Math.max(0, ...hits.map((h) => h.cos || 0)) < 0.42),
+        };
+        const { search } = await import('../../scripts/retrieval.js');
+        scores.hits = await sem.rerank(kb, search(kb.index, q, { k: 20 }), q);
+      }
+      const r = answer(kb.index, q, { prev }, opts);
+      render(r);
+      if (r.type === 'answer' || r.type === 'partial') prev = q;
+    } catch (e: any) {
+      render({ type: 'abstained', text: 'The knowledge base could not be loaded, so I cannot answer right now. The rest of the site still works.', items: [], followups: [] });
+    }
+    input.value = '';
+    log.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+  document.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-q]'); if (b) ask(b.dataset.q!); });
+  document.getElementById('clear')!.addEventListener('click', () => { log.innerHTML = ''; prev = ''; });
+  loadKB().then((kb) => { document.getElementById('nchunks')!.textContent = String(kb.chunks.length); }).catch(() => {});
+
+  async function turnOn() {
+    if (!sem.supported()) { semStatus.textContent = 'Not supported in this browser. Lexical retrieval still works.'; return; }
+    semOn.disabled = true; semProg.hidden = false; semStatus.textContent = 'Downloading the library and model…';
+    const files: Record<string, { loaded: number; total: number }> = {};
+    try {
+      await sem.enable((p: any) => {
+        if (p.file && p.total) { files[p.file] = { loaded: p.loaded || 0, total: p.total }; }
+        const tot = Object.values(files).reduce((s, f) => s + f.total, 0), got = Object.values(files).reduce((s, f) => s + f.loaded, 0);
+        if (tot) { semProg.value = Math.round((got / tot) * 100); semStatus.textContent = `Downloading ${(got / 1e6).toFixed(1)} of ${(tot / 1e6).toFixed(1)} MB…`; }
+      });
+      semStatus.textContent = 'Indexing evidence…';
+      await sem.prepare(await loadKB());
+      semantic = true; semProg.hidden = true; semOn.hidden = true; semOff.hidden = false;
+      semStatus.textContent = `On. Model: ${sem.MODEL}. Runs in this browser.`;
+      document.getElementById('mode-line')!.innerHTML = '<strong>Hybrid retrieval</strong>: BM25 blended with sentence-embedding similarity. Extractive: no text is generated.';
+    } catch (e: any) {
+      semantic = false; semOn.disabled = false; semProg.hidden = true;
+      semStatus.textContent = `Could not enable semantic search (${e.message}). Lexical retrieval still works.`;
+    }
+  }
+  semOn.addEventListener('click', turnOn);
+  semOff.addEventListener('click', async () => { await sem.clearAll(); semantic = false; semOff.hidden = true; semOn.hidden = false; semOn.disabled = false; semStatus.textContent = 'Off. Cached model files deleted.'; document.getElementById('mode-line')!.innerHTML = '<strong>Lexical retrieval</strong> (BM25) over the public evidence chunks. Extractive: no text is generated.'; });
+  if (sem.consented()) turnOn();
+
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) ask(q0);
+</script>

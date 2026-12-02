@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, STATUS_LABEL } from '../../lib/site';
+const d = await data();
+---
+<Base title="Research" description="Research themes: intelligent forecasting systems, physics-aware and interpretable modelling, and data for complex engineering systems.">
+  <header class="page-head wrap">
+    <p class="kicker">Research</p>
+    <h1>Three questions behind the work</h1>
+    <p>My doctoral research asks when wind turbines will ice, how severe that icing is, and what it costs in lost power production. The methods behind it apply to any engineering system that produces rich operational data and rare, costly events.</p>
+  </header>
+  <div class="wrap">
+    <ol class="ruled r-list" role="list">
+      {d.research.map((r, i) => (
+        <li class="r-item">
+          <span class="r-num num">{i + 1}</span>
+          <div>
+            <h2><a href={url(`/research/${r.id}/`)}>{r.data.title}</a></h2>
+            <p class="lead">{r.data.short}</p>
+            <p class="mt-3 muted">{r.data.problem}</p>
+          </div>
+          <div class="r-side">
+            <span class:list={['status', r.data.status]}>{STATUS_LABEL[r.data.status]}</span>
+            <p class="small muted mt-2">{r.data.statusNote}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="note mt-6">Ongoing doctoral work is described in words only. Unpublished results, numbers and equations are not shown until they have been examined or published.</p>
+  </div>
+</Base>
+<style>
+  .r-item { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 14rem); gap: var(--space-5); padding-block: var(--space-6) !important; }
+  .r-num { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: var(--data); }
+  .r-item h2 a { color: var(--ink); text-decoration: none; }
+  .r-item h2 a:hover { text-decoration: underline; }
+  .lead { font-size: 1.1rem; margin-top: var(--space-3); }
+  @media (max-width: 760px) { .r-item { grid-template-columns: 2.4rem minmax(0, 1fr); } .r-side { grid-column: 2; } }
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { data } from '../lib/data';
+import { url, dateRange } from '../lib/site';
+const d = await data();
+const now = new Date();
+const events = [...d.events].sort((a, b) => +b.data.start - +a.data.start);
+const upcoming = events.filter((e) => e.data.start > now);
+const past = events.filter((e) => e.data.start <= now);
+---
+<Base title="Talks and conferences" description="Conferences, presentations and academic events, with the owner's exact role at each.">
+  <header class="page-head wrap">
+    <p class="kicker">Talks and conferences</p>
+    <h1>Talks and conferences</h1>
+    <p>Each entry states exactly what my role was. Upcoming events appear only once confirmed.</p>
+  </header>
+  <div class="wrap">
+    <section class="band" aria-labelledby="up-h">
+      <div class="split">
+        <h2 id="up-h">Upcoming</h2>
+        {upcoming.length ? <ol class="ruled" role="list">{upcoming.map((e) => <li class="entry"><span class="when">{dateRange(e.data.start, e.data.end)}</span><div><h3>{e.data.name}</h3><p class="meta">{e.data.role}</p></div></li>)}</ol> : <p class="muted">No confirmed upcoming events.</p>}
+      </div>
+    </section>
+    <section class="band" aria-labelledby="past-h">
+      <div class="split">
+        <h2 id="past-h">Past</h2>
+        <ol class="ruled" role="list">
+          {past.map((e) => {
+            const pub = e.data.publication ? d.publications.find((p) => p.id === e.data.publication) : undefined;
+            return (
+              <li class="entry" id={e.id}>
+                <span class="when">{dateRange(e.data.start, e.data.end)}</span>
+                <div>
+                  <h3>{e.data.name}</h3>
+                  <p class="meta">{e.data.location ?? 'Location not recorded'} · {e.data.kind === 'conference' ? 'Conference' : e.data.kind}</p>
+                  <p class="mt-2">{e.data.role}</p>
+                  {pub && <p class="mt-2 small">Contribution: <a href={url(`/publications/${pub.id}/`)}>{pub.data.title}</a></p>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  </div>
+</Base>

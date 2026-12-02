@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, ymLabel, readingMinutes } from '../../lib/site';
+const d = await data();
+const posts = d.blog;
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+<Base title="Writing" description="Technical and research writing on machine learning, forecasting and data.">
+  <header class="page-head wrap">
+    <p class="kicker">Writing</p>
+    <h1>Writing</h1>
+    <p>Technical notes and research writing. Posts support equations, code, figures and references, and are published only after the author has written or approved them. <a href={url('/rss.xml')}>RSS feed</a>.</p>
+  </header>
+  <div class="wrap">
+    {posts.length === 0 ? (
+      <p class="mt-6 muted">No posts have been published yet.</p>
+    ) : (<>
+      {tags.length > 0 && <div class="chips mt-6" role="group" aria-label="Filter by tag"><button type="button" class="chip" data-tag="" aria-pressed="true">All</button>{tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed="false">{t}</button>)}</div>}
+      <ol class="ruled mt-5" role="list">
+        {posts.map((p) => (
+          <li class="entry post" data-tags={p.data.tags.join('|')}>
+            <span class="when">{ymLabel(p.data.date)}</span>
+            <div><h2 class="post-h"><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h2><p class="meta">{p.data.description}</p><p class="small muted mt-2">{readingMinutes(p.body ?? '')} min read · {p.data.tags.join(', ')}</p></div>
+          </li>
+        ))}
+      </ol>
+    </>)}
+  </div>
+</Base>
+<style>.post-h { font-size: 1.25rem; } .post-h a { color: var(--ink); text-decoration: none; } .post-h a:hover { text-decoration: underline; }</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.tag!;
+    document.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.post').forEach((p) => { p.hidden = !!t && !p.dataset.tags!.split('|').includes(t); });
+  }));
+</script>

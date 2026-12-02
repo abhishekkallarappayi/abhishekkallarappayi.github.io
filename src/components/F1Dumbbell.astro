@@ -1,0 +1,51 @@
+---
+// Published result as an exact HTML dumbbell chart: baseline vs richer inputs, mean F1 by horizon.
+interface Props { findings: { horizon: string; baseline: number; improved: number; change: string }[]; onField?: boolean; caption: string; href: string }
+const { findings, onField = false, caption, href } = Astro.props;
+const lo = 0.4, hi = 0.9;
+const pct = (v: number) => ((v - lo) / (hi - lo)) * 100;
+const ticks = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+---
+<figure class:list={['figure', 'dumbbell', { 'on-field': onField }]}>
+  <p class="db-title">Richer inputs, not deeper networks: mean F1 by forecast horizon</p>
+  <div class="db-legend small" aria-hidden="true"><span class="lg base"></span>Baseline inputs <span class="lg imp"></span>With icing indicators or forecast inputs</div>
+  <div class="db-rows" role="img" aria-label={findings.map((f) => `${f.horizon}: mean F1 ${f.baseline.toFixed(2)} rising to ${f.improved.toFixed(2)}`).join('; ')}>
+    {findings.map((f) => (
+      <div class="db-row">
+        <span class="db-h">{f.horizon}</span>
+        <div class="db-track">
+          <span class="db-bar" style={`left:${pct(f.baseline)}%;width:${pct(f.improved) - pct(f.baseline)}%`}></span>
+          <span class="db-dot base" style={`left:${pct(f.baseline)}%`}><span class="db-v">{f.baseline.toFixed(2)}</span></span>
+          <span class="db-dot imp" style={`left:${pct(f.improved)}%`}><span class="db-v">{f.improved.toFixed(2)}</span></span>
+        </div>
+        <span class="db-gain num">+{(f.improved - f.baseline).toFixed(2)}</span>
+      </div>
+    ))}
+    <div class="db-axis" aria-hidden="true"><span></span><div class="db-ticks">{ticks.map((t) => <span style={`left:${pct(t)}%`}>{t.toFixed(1)}</span>)}</div><span></span></div>
+  </div>
+  <figcaption>{caption} <a href={href}>Read the article</a>.</figcaption>
+</figure>
+
+<style>
+  .dumbbell { --c-base: var(--ink-3); --c-imp: var(--accent); --c-bar: var(--rule-strong); --c-txt: var(--ink); }
+  .dumbbell.on-field { --c-base: var(--field-ink-2); --c-imp: #ff9a6e; --c-bar: color-mix(in srgb, var(--rime) 55%, transparent); --c-txt: var(--field-ink); }
+  .db-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.25; color: var(--c-txt); }
+  .db-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-top: 0.5rem; color: inherit; opacity: 0.85; }
+  .lg { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .lg.base { background: var(--c-base); } .lg.imp { background: var(--c-imp); margin-left: 0.6rem; }
+  .db-rows { margin-top: 1.4rem; display: grid; gap: 1.6rem; }
+  .db-row, .db-axis { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.75rem; }
+  .db-h { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-txt); white-space: nowrap; }
+  .db-track { position: relative; height: 2px; background: color-mix(in srgb, var(--c-bar) 50%, transparent); }
+  .db-bar { position: absolute; top: -2px; height: 6px; background: var(--c-bar); border-radius: 3px; }
+  .db-dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
+  .db-dot.base { background: var(--c-base); }
+  .db-dot.imp { background: var(--c-imp); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-imp) 25%, transparent); }
+  .db-v { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-txt); }
+  .db-dot.base .db-v { opacity: 0.8; }
+  .db-gain { font-weight: 650; color: var(--c-imp); text-align: right; white-space: nowrap; }
+  .db-axis { margin-top: -0.4rem; }
+  .db-ticks { position: relative; height: 1.1rem; font-size: 0.78rem; opacity: 0.75; color: var(--c-txt); }
+  .db-ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  @media (max-width: 420px) { .db-ticks span:nth-child(even) { display: none; } }
+</style>

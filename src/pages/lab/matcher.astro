@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+const sample = `Essential
+- PhD (or near completion) in machine learning, statistics, engineering or a related field
+- Strong Python programming and experience with time-series forecasting
+- Experience with gradient boosting and deep learning (e.g. LSTM)
+- Track record of peer-reviewed publications
+Desirable
+- Experience with cloud platforms (AWS or Azure) and Docker
+- Probabilistic forecasting and uncertainty quantification
+- Knowledge of wind energy or renewable energy systems`;
+---
+<Base title="Skills-to-job matcher" description="Paste a job description and compare its requirements with verified evidence. Processed entirely in your browser.">
+  <header class="page-head wrap">
+    <p class="kicker"><a href={url('/lab/')}>AI Lab</a> · Local text analysis</p>
+    <h1>Skills-to-job matcher</h1>
+    <p>Paste a job description. Each requirement is shown with the evidence that supports it, or marked as having none. There is no suitability score: judgement stays with you. The text is processed in this tab and never stored or sent.</p>
+  </header>
+  <div class="wrap">
+    <form id="m-form" class="mt-6">
+      <label class="lbl" for="jd">Job description or person specification</label>
+      <textarea id="jd" class="textarea" rows="12" maxlength="20000" placeholder="Paste requirements here, one per line if possible."></textarea>
+      <div class="btn-row mt-3"><button class="btn" type="submit">Compare with evidence</button><button class="btn ghost" type="button" id="m-sample">Try a sample advert</button><button class="btn ghost" type="button" id="m-clear">Clear</button></div>
+    </form>
+    <div id="m-out" class="mt-6" aria-live="polite"></div>
+    <p class="note ai mt-6"><strong>How it works.</strong> Requirements are split into lines and matched against a curated list of skills, each with synonyms and an evidence level (demonstrated, MSc coursework or listed on CV), plus qualification and publication rules. A list of common requirements with no recorded evidence (for example cloud platforms or probabilistic forecasting) flags gaps honestly. Lines with no recognised terms are marked "not assessed" rather than guessed.</p>
+  </div>
+  <template id="m-sample-text">{sample}</template>
+</Base>
+<style>
+  :global(.m-sum) { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: var(--space-4) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); font-size: 0.95rem; }
+  :global(.m-sum b) { font-family: var(--font-display); font-size: 1.4rem; margin-right: 0.3rem; }
+  :global(.m-rows) { list-style: none; padding: 0; }
+  :global(.m-row) { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
+  :global(.m-st) { font-weight: 650; font-size: 0.9rem; }
+  :global(.m-st.evidenced) { color: var(--ok); } :global(.m-st.partial) { color: var(--warn); } :global(.m-st.unsupported) { color: var(--accent); } :global(.m-st.unassessed), :global(.m-st.ask) { color: var(--ink-3); }
+  :global(.m-req) { font-weight: 550; }
+  :global(.m-ev) { margin-top: 0.4rem; padding-left: 1.1em; font-size: 0.92rem; color: var(--ink-2); }
+  :global(.m-ev li + li) { margin-top: 0.2rem; }
+  @media (max-width: 600px) { :global(.m-row) { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  import { loadKB, esc, safeHref } from '../../scripts/kb.js';
+  import { match } from '../../scripts/matcher-core.js';
+  const jd = document.getElementById('jd') as HTMLTextAreaElement;
+  const out = document.getElementById('m-out')!;
+  const LBL: Record<string, string> = { evidenced: 'Evidenced', partial: 'Partly evidenced', unsupported: 'No evidence here', unassessed: 'Not assessed', ask: 'Ask directly' };
+  const LVL: Record<string, string> = { demonstrated: 'demonstrated', coursework: 'MSc coursework', listed: 'listed on CV only', 'in-progress': 'in progress' };
+  async function run() {
+    const text = jd.value.trim();
+    if (!text) { out.innerHTML = '<p class="muted">Paste a job description first.</p>'; return; }
+    let kb;
+    try { kb = await loadKB(); } catch { out.innerHTML = '<p class="muted">The evidence index could not be loaded.</p>'; return; }
+    const { rows, counts } = match(text, kb);
+    if (!rows.length) { out.innerHTML = '<p class="muted">No requirement lines were found. Try one requirement per line.</p>'; return; }
+    const sum = ['evidenced', 'partial', 'unsupported', 'unassessed', 'ask'].filter((k) => counts[k]).map((k) => `<span><b>${counts[k]}</b>${LBL[k].toLowerCase()}</span>`).join('');
+    const items = rows.map((r: any) => {
+      const ev = r.evidence.map((e: any) => `<li>${esc(e.name)} <span class="muted">(${esc(LVL[e.level] || e.level)}${e.term ? `; matched “${esc(e.term)}”` : ''})</span>${e.evidence?.length ? ': ' + e.evidence.slice(0, 3).map((x: any) => `<a href="${esc(safeHref(x.href))}">${esc(x.title)}</a>`).join(', ') : ''}${e.note ? ` <span class="muted">${esc(e.note)}</span>` : ''}</li>`).join('');
+      const gaps = r.gaps.length ? `<li>No evidence on this site for: ${r.gaps.map((g: string) => `<strong>${esc(g)}</strong>`).join(', ')}</li>` : '';
+      const note = r.note ? `<li>${esc(r.note)}</li>` : '';
+      return `<li class="m-row"><span class="m-st ${r.status}">${LBL[r.status]}${r.priority ? `<br><span class="small muted">${esc(r.priority)}</span>` : ''}</span><div><p class="m-req">${esc(r.text)}</p>${ev || gaps || note ? `<ul class="m-ev">${ev}${gaps}${note}</ul>` : '<p class="small muted mt-2">No recognised skill, qualification or tool. Judge this one yourself.</p>'}</div></li>`;
+    }).join('');
+    out.innerHTML = `<h2 style="font-size:1.3rem">Requirements and evidence</h2><div class="m-sum mt-3">${sum}</div><ol class="m-rows" role="list">${items}</ol><p class="small muted mt-4">Generated on this page by a deterministic matcher. It reports evidence; it does not judge suitability. <a href="${esc(document.body.dataset.base)}lab/transparency/">How it works</a>.</p>`;
+  }
+  document.getElementById('m-form')!.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  document.getElementById('m-sample')!.addEventListener('click', () => { jd.value = (document.getElementById('m-sample-text') as HTMLTemplateElement).innerHTML.replace(/&amp;/g, '&'); run(); });
+  document.getElementById('m-clear')!.addEventListener('click', () => { jd.value = ''; out.innerHTML = ''; });
+</script>

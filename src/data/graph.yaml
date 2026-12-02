@@ -1,0 +1,258 @@
+# Research knowledge graph. Every edge must be supported by the linked content.
+# Node types: theme | question | publication | method | data | concept | finding
+# `href` is a site path (without base). `ongoing: true` marks unpublished doctoral work.
+# `to` lists outgoing edges: {id: target node, rel: relation label}.
+- id: t-forecast
+  type: theme
+  label: Intelligent forecasting systems
+  href: /research/intelligent-forecasting/
+  text: Predicting rare, costly operating conditions hours ahead, and the losses they cause.
+  to:
+  - id: q-horizon
+    rel: asks
+  - id: q-loss
+    rel: asks
+- id: t-physics
+  type: theme
+  label: Physics-aware modelling
+  href: /research/physics-aware-modelling/
+  text: Combining atmospheric icing physics with data-driven analysis. Ongoing.
+  ongoing: true
+  to:
+  - id: q-physics
+    rel: asks
+  - id: m-sindy
+    rel: uses
+- id: t-data
+  type: theme
+  label: Engineering data
+  href: /research/multi-source-data/
+  text: Turning SCADA, meteorological, sensor and forecast data into a sound basis for modelling.
+  to:
+  - id: d-scada
+    rel: integrates
+  - id: d-met
+    rel: integrates
+  - id: d-icing
+    rel: integrates
+  - id: d-nwp
+    rel: integrates
+  - id: m-fe
+    rel: uses
+  - id: m-chrono
+    rel: uses
+- id: q-horizon
+  type: question
+  label: How far ahead can icing be predicted?
+  href: /research/intelligent-forecasting/
+  text: The published benchmark tests 1, 6 and 24 hour horizons.
+  to:
+  - id: pub-crst
+    rel: addressed by
+- id: q-inputs
+  type: question
+  label: What do icing sensors and forecasts add?
+  href: /publications/kallarappayi-2026-crst/
+  text: Four input configurations isolate the value of icing indicators and liquid water content forecasts.
+  to:
+  - id: pub-crst
+    rel: addressed by
+  - id: pub-ww
+    rel: addressed by
+- id: q-loss
+  type: question
+  label: Can power loss be forecast?
+  href: /research/intelligent-forecasting/
+  text: Ongoing doctoral work comparing icing-aware power-loss models with the approach already in use.
+  ongoing: true
+  to: []
+- id: q-physics
+  type: question
+  label: Can physics make models interpretable?
+  href: /research/physics-aware-modelling/
+  text: Ongoing doctoral work on physically grounded, testable descriptions of icing.
+  ongoing: true
+  to: []
+- id: pub-crst
+  type: publication
+  label: Journal article, 2026
+  href: /publications/kallarappayi-2026-crst/
+  text: First-author article in Cold Regions Science and Technology 248, 104940.
+  to:
+  - id: m-rf
+    rel: benchmarks
+  - id: m-xgb
+    rel: benchmarks
+  - id: m-lgbm
+    rel: benchmarks
+  - id: m-cnnlstm
+    rel: benchmarks
+  - id: m-gru
+    rel: benchmarks
+  - id: m-ablation
+    rel: uses
+  - id: m-chrono
+    rel: uses
+  - id: d-scada
+    rel: uses
+  - id: d-met
+    rel: uses
+  - id: d-icing
+    rel: uses
+  - id: d-nwp
+    rel: uses
+  - id: c-horizon
+    rel: studies
+  - id: f-inputs
+    rel: reports
+  - id: f-ens
+    rel: reports
+  - id: f-24h
+    rel: reports
+- id: pub-ww
+  type: publication
+  label: Winterwind abstract, 2026
+  href: /publications/nixon-2026-winterwind/
+  text: Co-authored conference abstract, Winterwind 2026.
+  to:
+  - id: m-rf
+    rel: compares
+  - id: m-cnnlstm
+    rel: compares
+  - id: f-rf
+    rel: reports
+- id: m-rf
+  type: method
+  label: Random Forest
+  href: /publications/kallarappayi-2026-crst/
+  text: Ensemble of decision trees; one of three ensembles benchmarked.
+  to: []
+- id: m-xgb
+  type: method
+  label: XGBoost
+  href: /publications/kallarappayi-2026-crst/
+  text: Gradient-boosted trees; benchmarked in the 2026 article.
+  to: []
+- id: m-lgbm
+  type: method
+  label: LightGBM
+  href: /publications/kallarappayi-2026-crst/
+  text: Gradient-boosted trees; benchmarked in the 2026 article.
+  to: []
+- id: m-cnnlstm
+  type: method
+  label: CNN-LSTM
+  href: /publications/kallarappayi-2026-crst/
+  text: Convolutional and recurrent sequence model; benchmarked in the 2026 article.
+  to: []
+- id: m-gru
+  type: method
+  label: GRU
+  href: /publications/kallarappayi-2026-crst/
+  text: Gated recurrent sequence model; benchmarked in the 2026 article.
+  to: []
+- id: m-ablation
+  type: method
+  label: Input ablation
+  href: /publications/kallarappayi-2026-crst/
+  text: Four input configurations of increasing richness.
+  to: []
+- id: m-chrono
+  type: method
+  label: Chronological validation
+  href: /research/multi-source-data/
+  text: Strictly time-ordered splits so reported performance reflects operational use.
+  to: []
+- id: m-fe
+  type: method
+  label: Feature engineering
+  href: /research/multi-source-data/
+  text: Features built from aligned multi-resolution sources.
+  to: []
+- id: m-sindy
+  type: method
+  label: Equation discovery (SINDy)
+  href: /research/physics-aware-modelling/
+  text: Sparse identification of nonlinear dynamics applied to field icing events. Ongoing.
+  ongoing: true
+  to:
+  - id: d-icing
+    rel: applied to
+- id: d-scada
+  type: data
+  label: Turbine SCADA
+  href: /research/multi-source-data/
+  text: Operational turbine data, including 1-second records.
+  to: []
+- id: d-met
+  type: data
+  label: On-site meteorology
+  href: /research/multi-source-data/
+  text: Meteorological measurements at the site.
+  to: []
+- id: d-icing
+  type: data
+  label: Icing-sensor data
+  href: /research/multi-source-data/
+  text: Measurements from a dedicated icing sensor.
+  to: []
+- id: d-nwp
+  type: data
+  label: Weather forecasts (NWP)
+  href: /research/multi-source-data/
+  text: Numerical weather prediction variables, including liquid water content.
+  to:
+  - id: c-lwc
+    rel: includes
+- id: c-lwc
+  type: concept
+  label: Liquid water content
+  href: /publications/kallarappayi-2026-crst/
+  text: The amount of liquid water in the air, a key driver of icing.
+  to: []
+- id: c-horizon
+  type: concept
+  label: Multi-horizon forecasting
+  href: /research/intelligent-forecasting/
+  text: Predictions at 1, 6 and 24 hours ahead.
+  to: []
+- id: c-edge
+  type: concept
+  label: Edge deployment
+  href: /publications/kallarappayi-2026-crst/
+  text: Running models at the turbine; the article suggests lightweight ensembles make this feasible.
+  to: []
+- id: c-ips
+  type: concept
+  label: Icing protection systems
+  href: /publications/kallarappayi-2026-crst/
+  text: Blade-heating and similar systems that benefit from earlier warning.
+  to: []
+- id: f-inputs
+  type: finding
+  label: Inputs mattered more than depth
+  href: /publications/kallarappayi-2026-crst/
+  text: Physically meaningful inputs, rather than network depth, dominated performance.
+  to:
+  - id: c-ips
+    rel: supports earlier
+- id: f-ens
+  type: finding
+  label: Ensembles matched deep networks
+  href: /publications/kallarappayi-2026-crst/
+  text: With rich inputs, lightweight ensembles matched CNN-LSTM and GRU.
+  to:
+  - id: c-edge
+    rel: suggests
+- id: f-24h
+  type: finding
+  label: '24 h: mean F1 0.46 to 0.75'
+  href: /publications/kallarappayi-2026-crst/
+  text: Forecast-based inputs raised mean F1 at the 24 hour horizon.
+  to: []
+- id: f-rf
+  type: finding
+  label: Random Forest fast, competitive
+  href: /publications/nixon-2026-winterwind/
+  text: In the Winterwind abstract, Random Forest was comparable to CNN-LSTM with forecast inputs and significantly faster.
+  to: []

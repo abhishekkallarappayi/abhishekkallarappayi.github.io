@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data } from '../../lib/data';
+import { url, PUB_TYPE, STATUS_LABEL, bibtex } from '../../lib/site';
+const d = await data();
+const pubs = d.publications;
+const types = Object.entries(PUB_TYPE);
+const themes = d.research.map((r) => [r.id, r.data.title]);
+const years = [...new Set(pubs.map((p) => p.data.year))].sort((a, b) => b - a);
+const allBib = pubs.map((p) => bibtex(p)).join('\n\n');
+const typeCount = (t: string) => pubs.filter((p) => p.data.type === t).length;
+---
+<Base title="Publications" description="Searchable library of peer-reviewed publications and conference contributions, with citation formats and BibTeX.">
+  <header class="page-head wrap">
+    <p class="kicker">Publications</p>
+    <h1>Publications</h1>
+    <p>Peer-reviewed articles, conference contributions, preprints and manuscripts, each labelled with its status. Citation counts and metrics are deliberately not shown.</p>
+  </header>
+  <div class="wrap">
+    <form class="filters no-print" role="search" aria-label="Filter publications" onsubmit="return false">
+      <div class="f-q"><label class="lbl" for="pub-q">Search titles, authors, keywords</label><input id="pub-q" class="input" type="search" placeholder="e.g. deep learning, LightGBM, ice sensors" /></div>
+      <div><label class="lbl" for="pub-type">Type</label><select id="pub-type" class="select"><option value="">All types</option>{types.filter(([t]) => typeCount(t)).map(([t, l]) => <option value={t}>{l}</option>)}</select></div>
+      <div><label class="lbl" for="pub-theme">Theme</label><select id="pub-theme" class="select"><option value="">All themes</option>{themes.map(([id, t]) => <option value={id}>{t}</option>)}</select></div>
+      <div><label class="lbl" for="pub-year">Year</label><select id="pub-year" class="select"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select></div>
+    </form>
+    <p class="small muted mt-4" id="pub-count" role="status" aria-live="polite">{pubs.length} items</p>
+
+    {types.filter(([t]) => typeCount(t)).map(([t, label]) => (
+      <section class="pub-group" data-group={t} aria-labelledby={`g-${t}`}>
+        <h2 id={`g-${t}`}>{label}s</h2>
+        <ol class="ruled" role="list">
+          {pubs.filter((p) => p.data.type === t).map((p) => (
+            <li class="pub entry" data-type={p.data.type} data-year={p.data.year} data-themes={p.data.themes.join(' ')} data-text={`${p.data.title} ${p.data.authors.join(' ')} ${p.data.venue} ${p.data.keywords.join(' ')} ${p.data.summary}`.toLowerCase()}>
+              <span class="when">{p.data.year}</span>
+              <div>
+                <h3><a href={url(`/publications/${p.id}/`)}>{p.data.title}</a></h3>
+                <p class="meta">{p.data.authors.map((a, i) => <>{i > 0 && ', '}{a === d.profile.name ? <strong>{a}</strong> : a}</>)}</p>
+                <p class="meta"><em>{p.data.venue}</em>{p.data.volume && `, ${p.data.volume}`}{p.data.articleNumber && `, ${p.data.articleNumber}`}. {p.data.ownerRole}.</p>
+                <p class="mt-3 row">
+                  <span class:list={['status', p.data.status]}>{STATUS_LABEL[p.data.status]}</span>
+                  {p.data.openAccess && <span class="tag">Open access</span>}
+                  {p.data.doi && <a href={`https://doi.org/${p.data.doi}`}>DOI</a>}
+                  <button type="button" class="linkish" data-copy={bibtex(p)}>Copy BibTeX</button>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <p class="empty muted" id="pub-empty" hidden>No publications match these filters. <button type="button" class="linkish" id="pub-reset">Clear filters</button></p>
+    <section class="mt-7 inprep" aria-labelledby="ip-h">
+      <h2 id="ip-h">Manuscripts in preparation</h2>
+      <p class="muted mt-2">Further papers from the doctoral research will be listed here, with their status, once submitted.</p>
+    </section>
+    <details class="mt-6 no-print"><summary>All entries as BibTeX</summary><pre class="mt-3"><code>{allBib}</code></pre><button type="button" class="btn ghost mt-3" data-copy={allBib}>Copy all BibTeX</button></details>
+  </div>
+</Base>
+<style>
+  .filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+  @media (max-width: 860px) { .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .f-q { grid-column: 1 / -1; } }
+  .pub-group { margin-top: var(--space-6); }
+  .pub-group h2 { font-size: 1.3rem; margin-bottom: var(--space-3); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; font-size: 0.92rem; }
+  .inprep h2 { font-size: 1.3rem; }
+</style>
+<script>
+  import { initCopyAndTabs } from '../../scripts/ui';
+  initCopyAndTabs();
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const q = $('pub-q'), type = $('pub-type'), theme = $('pub-theme'), year = $('pub-year');
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) q.value = params.get('q')!;
+  function apply() {
+    const terms = q.value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.pub').forEach((el) => {
+      const ok = (!type.value || el.dataset.type === type.value) && (!year.value || el.dataset.year === year.value) && (!theme.value || el.dataset.themes!.split(' ').includes(theme.value)) && terms.every((t) => el.dataset.text!.includes(t));
+      el.hidden = !ok; if (ok) n++;
+    });
+    document.querySelectorAll<HTMLElement>('.pub-group').forEach((g) => { g.hidden = !g.querySelector('.pub:not([hidden])'); });
+    $('pub-count').textContent = `${n} item${n === 1 ? '' : 's'}`;
+    $('pub-empty').hidden = n > 0;
+  }
+  [q, type, theme, year].forEach((el) => el.addEventListener('input', apply));
+  document.getElementById('pub-reset')?.addEventListener('click', () => { q.value = ''; type.value = ''; theme.value = ''; year.value = ''; apply(); });
+  apply();
+</script>

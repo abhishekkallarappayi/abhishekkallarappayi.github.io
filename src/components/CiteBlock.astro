@@ -1,0 +1,39 @@
+---
+// Citation formats with copy buttons. Copy works from a click handler, with a visible fallback.
+import { apa, harvard, bibtex } from '../lib/site';
+interface Props { pub: any; compact?: boolean }
+const { pub, compact = false } = Astro.props;
+const fmts = [
+  { id: 'apa', label: 'APA', text: apa(pub) },
+  { id: 'harvard', label: 'Harvard', text: harvard(pub) },
+  { id: 'bibtex', label: 'BibTeX', text: bibtex(pub) },
+];
+const uid = `cite-${pub.id}`;
+---
+<details class="cite" open={!compact}>
+  <summary>Cite this work</summary>
+  <div class="cite-tabs" role="tablist" aria-label="Citation format">
+    {fmts.map((f, i) => <button type="button" role="tab" id={`${uid}-${f.id}-tab`} aria-controls={`${uid}-${f.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab>{f.label}</button>)}
+  </div>
+  {fmts.map((f, i) => (
+    <div role="tabpanel" id={`${uid}-${f.id}`} aria-labelledby={`${uid}-${f.id}-tab`} hidden={i !== 0}>
+      <pre class="cite-text"><code>{f.text}</code></pre>
+      <button type="button" class="btn ghost copy-btn" data-copy={f.text}>Copy {f.label}</button>
+    </div>
+  ))}
+</details>
+
+<style>
+  .cite { margin-top: var(--space-5); }
+  .cite summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+  .cite-tabs { display: flex; gap: 0.25rem; margin-top: var(--space-3); border-bottom: 1px solid var(--rule); }
+  .cite-tabs button { border: 0; background: none; padding: 0.5rem 0.8rem; min-height: 40px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .cite-tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .cite-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: var(--space-3); font-size: 0.85rem; }
+  .copy-btn { margin-top: var(--space-3); min-height: 40px; }
+</style>
+
+<script>
+  import { initCopyAndTabs } from '../scripts/ui';
+  initCopyAndTabs();
+</script>
